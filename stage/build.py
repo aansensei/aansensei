@@ -15,7 +15,7 @@ def numbers(cal):
     for n in days: run=run+1 if n else 0; best=max(best,run)
     return {"total":cal["totalContributions"],"active":sum(n>0 for n in days),"streak":best,"top":max(days)}
 
-N=fetch("aansensei") if __name__=="__main__" else json.loads(os.environ["STAGE_NUMBERS"])
+N=numbers(fetch("aansensei")) if __name__=="__main__" else json.loads(os.environ["STAGE_NUMBERS"])
 F="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
 BG,INK,SUB,A,B,C,P,K="#0d1117","#f2fafd","#9fb6c3","#83d5ec","#44b7d9","#288fc3","#e5f6f9","#f7c6d3"
 def T(x,y,s,z,f=INK,w=400,e=""): return f'<text x="{x}" y="{y}" font-size="{z}" fill="{f}" font-weight="{w}" {e}>{html.escape(s)}</text>'
