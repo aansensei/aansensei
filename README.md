@@ -1,28 +1,15 @@
 <div align="center">
-  <img src="assets/terminal.svg?v=2" alt="A shell runs ./an_nguyen.exe and writes a Python file an_nguyen.py while a loading bar reaches 100 percent, then cat prints it: a Python class AnNguyen with majors Data Science and Economics, location UW-Madison, hobbies Game Dev, Web Scraping, Violin and Piano, Esports." width="780">
+  <img src="assets/rhythm-1-stage.svg" width="846" alt="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning.">
 </div>
 
-<details>
-<summary>Plain text version</summary>
+### Set list
 
-### `> ./an_nguyen.exe`
-`Loading... 100%`
+<a href="https://github.com/aansensei/macro-event-lab"><img src="assets/rhythm-2-track1.svg" width="846" alt="Macro Event Lab. Who predicted the economy best, before the numbers were revised?"></a>
+<a href="https://github.com/aansensei/shrinkflation-detective"><img src="assets/rhythm-2-track2.svg" width="846" alt="Shrinkflation Detective. Finds packages that shrink while the price stays the same."></a>
+<a href="https://github.com/aansensei/ad-auction-interference-sim"><img src="assets/rhythm-2-track3.svg" width="846" alt="Same Wallet. Shows when an ad A/B test leads to the wrong launch."></a>
+<a href="https://github.com/aansensei/chatRAG"><img src="assets/rhythm-2-track4.svg" width="846" alt="ChatRAG. Answers questions from company documents, with sources."></a>
+<a href="https://github.com/aansensei/HiddenCare"><img src="assets/rhythm-2-track5.svg" width="846" alt="HiddenCare. Tests who a diabetes screening model leaves out."></a>
 
-```python
-class AnNguyen:
-    def __init__(self):
-        self.majors = ["Data Science", "Economics"]
-        self.location = "UW-Madison 🦡"
-        self.hobbies = ["Game Dev", "Web Scraping", "Violin & Piano", "Esports"]
+### Result
 
-    def current_status(self):
-        if coding_bugs > 0:
-            return "Crying in Python 🐍"
-        else:
-            return "Analyzing Macroeconomics 📈"
-
-    def fun_fact(self):
-        return "I can 'All-Perfect' rhythm games of any genre, but I still can't perfectly run my Python scripts on the first try. 🎵"
-```
-
-</details>
+<img src="assets/rhythm-3-result.svg" width="846" alt="All Perfect on rhythm games. My Python scripts still need a second try. 3,131 contributions, 199 active days, 36 day combo, 99 on the best day.">
