@@ -38,17 +38,20 @@ def stage(phone):
     def tile(cx,f,k,s=1):
         px=lambda x,y:(VX+(x-VX)*s,VY+(y-VY)*s)
         def bar(x,y,w,h,rx,fill,e=""): a,b_=px(x,y); return f'<rect x="{a:.1f}" y="{b_:.1f}" width="{w*s:.1f}" height="{h*s:.1f}" rx="{rx*s:.1f}" fill="{fill}"{e}/>'
-        w=lw-10; x=cx-w/2
+        w=lw-10; x=cx-w/2; f=f"url(#{ {A:'gt',K:'gf',G:'gm'}[f] })"; edge=f' stroke="{INK}" stroke-opacity=".7" stroke-width="{1.1*s:.2f}"'
         if k=='r':
             a,b_=px(cx,JY); q=8*s
-            return bar(x,JY-5,w,10,4,f)+f'<path d="M{a:.1f} {b_-q:.1f}l{q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {-q:.1f}Z" fill="#fff"/>'
-        o=bar(x,JY-nh/2,w,nh,7,f)+bar(x+5,JY-nh/2+3,w-10,4,2,"#fff",' opacity=".75"')
-        if k=='f': a,b_=px(cx,JY); o+=f'<path d="M{a-17*s:.1f} {b_-17*s:.1f}l{17*s:.1f} {-14*s:.1f}l{17*s:.1f} {14*s:.1f}" fill="none" stroke="{K}" stroke-width="{6*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
+            return bar(x,JY-5,w,10,4,f,edge)+f'<path d="M{a:.1f} {b_-q:.1f}l{q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {-q:.1f}Z" fill="#fff"/>'
+        o=bar(x,JY-nh/2,w,nh,6,f,edge)+bar(x+4,JY-nh/2+2.5,w-8,4,2,INK,' opacity=".75"')+bar(x+6,JY+nh/2-4,w-12,2,1,"#0a1a25",' opacity=".28"')
+        if k=='f': a,b_=px(cx,JY); o+=f'<path d="M{a-17*s:.1f} {b_-17*s:.1f}l{17*s:.1f} {-14*s:.1f}l{17*s:.1f} {14*s:.1f}" fill="none" stroke="{K}" stroke-width="{6*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/><path d="M{a-13*s:.1f} {b_-18.5*s:.1f}l{13*s:.1f} {-10.5*s:.1f}l{13*s:.1f} {10.5*s:.1f}" fill="none" stroke="{INK}" stroke-width="{2*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
         return o
     times=[]
     def hit(cx,t,big):
         times.append(round(t+TR,2))
-        if big: g=f'<ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.62:.0f}" ry="{12 if phone else 15}" fill="none" stroke="{P}" stroke-width="3"/><path d="M{cx-lw/2:.0f} {JY}L{cx-lw*.32:.0f} {JY-bh}H{cx+lw*.32:.0f}L{cx+lw/2:.0f} {JY}Z" fill="url(#beam)"/>'
+        if big:
+            q=lw/89; ry=12 if phone else 14
+            pt="".join(f'<path d="M0-5C3.2-3 3.2 2 0 5C-3.2 2-3.2-3 0-5Z" transform="translate({cx+x*q:.0f} {JY+y*q:.0f}) rotate({a})" fill="{c}"/>' for x,y,a,c in ((-34,-18,-32,A),(33,-20,28,INK),(-14,-29,-14,INK),(17,-27,22,A)))
+            g=f'<path d="M{cx-lw/2:.0f} {JY}L{cx-lw*.32:.0f} {JY-bh}H{cx+lw*.32:.0f}L{cx+lw/2:.0f} {JY}Z" fill="url(#beam)"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.57:.0f}" ry="{ry}" fill="none" stroke="{INK}" stroke-width="2.4"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.42:.0f}" ry="{ry*.7:.1f}" fill="none" stroke="{A}" stroke-width="1.4"/>'+pt
         else: g=f'<path d="M{cx:.0f} {JY-24}l5 19l19 5l-19 5l-5 19l-5-19l-19-5l19-5Z" fill="{G}"/>'
         return f'<g class="ht" style="animation-delay:{t+TR:.2f}s;transform-origin:{cx:.0f}px {JY}px">{g}</g>'
     # a phrase scales at a constant rate, so every part of it crosses the line on time
@@ -89,8 +92,14 @@ def stage(phone):
 .pf{{animation:pf {beat}s ease-out {TR}s infinite backwards;transform-origin:{VX}px {PY-8}px}}@keyframes pf{{0%{{transform:scale(.8);opacity:.2}}25%{{transform:scale(1.06);opacity:1}}45%,80%{{transform:scale(1);opacity:1}}to{{opacity:.35}}}}
 .pt{{animation:pt 11s linear infinite}}@keyframes pt{{from{{transform:translate(0,-60px) rotate(0)}}to{{transform:translate(-130px,{H+80}px) rotate(420deg)}}}}"""
     road=f'<path d="M{at(VX-W2,Y0):.1f} {Y0}H{at(VX+W2,Y0):.1f}L{at(VX+W2,H):.1f} {H}H{at(VX-W2,H):.1f}Z" fill="url(#road)"/>'
-    for l in range(6): x=lx(l); e=l in (0,5); road+=f'<path d="M{at(x,Y0):.1f} {Y0}L{at(x,H):.1f} {H}" stroke="{A}" stroke-width="{2 if e else 1}" opacity="{.8 if e else .28}"/>'
-    line=f'<path d="M{VX-W2} {JY}H{VX+W2}" stroke="#fff" stroke-width="4"/><path d="M{VX-W2} {JY}H{VX+W2}" stroke="{A}" stroke-width="16" opacity=".25"/>'
+    # lane tint, beat lines, one soft light, a mark on each lane
+    for l in (1,3): a_,b_=lx(l),lx(l+1); road+=f'<path d="M{at(a_,Y0):.1f} {Y0}H{at(b_,Y0):.1f}L{at(b_,H):.1f} {H}H{at(a_,H):.1f}Z" fill="{A}" opacity=".04"/>'
+    for q in range(1,9):
+        y=VY+(JY-VY)*math.exp(-KE*q*beat/2)
+        if y>Y0+4: road+=f'<path d="M{at(VX-W2,y):.1f} {y:.1f}H{at(VX+W2,y):.1f}" stroke="{A}" opacity="{.03+.09*(y-VY)/(JY-VY):.2f}"/>'
+    road+=f'<path d="M{at(VX-W2,Y0):.1f} {Y0}H{at(VX+W2,Y0):.1f}L{at(VX+W2,H):.1f} {H}H{at(VX-W2,H):.1f}Z" fill="url(#jl)"/>'
+    for l in range(6): x=lx(l); e=l in (0,5); road+=f'<path d="M{at(x,Y0):.1f} {Y0}L{at(x,H):.1f} {H}" stroke="{"url(#rail)" if e else A}" stroke-width="{2 if e else 1}" opacity="{1 if e else .28}"/>'
+    line=f'<rect x="{VX-W2}" y="{JY-8}" width="{2*W2}" height="16" fill="url(#jb)" opacity=".22"/><rect x="{VX-W2}" y="{JY-2}" width="{2*W2}" height="4" fill="url(#jb)"/>'+"".join(f'<path d="M{cn(l):.1f} {JY-5}l6 5l-6 5l-6-5Z" fill="#fff"/>' for l in range(5))
     c='text-anchor="middle"'; labs=""
     for l,s in enumerate(lanes):
         cx=lx(l)+lw/2
@@ -103,11 +112,12 @@ def stage(phone):
     b=f'''<defs>{grad}
 <linearGradient id="dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG}" stop-opacity="0"/><stop offset=".75" stop-color="{BG}" stop-opacity=".9"/><stop offset="1" stop-color="{BG}" stop-opacity=".96"/></linearGradient>
 <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2230" stop-opacity=".2"/><stop offset=".4" stop-color="#0b2230" stop-opacity=".88"/><stop offset="1" stop-color="#081721" stop-opacity=".96"/></linearGradient>
-<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{A}" stop-opacity=".55"/><stop offset="1" stop-color="{A}" stop-opacity="0"/></linearGradient>
+<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="0.26" stop-color="{A}"/><stop offset="0.78" stop-color="{B}"/><stop offset="1" stop-color="{C}"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="0.35" stop-color="{G}"/><stop offset="1" stop-color="#4fc9ad"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="0.32" stop-color="{K}"/><stop offset="1" stop-color="#eaa3b7"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{A}"/></linearGradient><linearGradient id="rail" gradientUnits="userSpaceOnUse" x1="0" y1="{Y0}" x2="0" y2="{H}"><stop offset="0" stop-color="{A}" stop-opacity="0"/><stop offset="0.18" stop-color="{A}" stop-opacity="0.85"/><stop offset="1" stop-color="{A}" stop-opacity="0.95"/></linearGradient><linearGradient id="jb" gradientUnits="userSpaceOnUse" x1="{VX-W2}" y1="0" x2="{VX+W2}" y2="0"><stop offset="0" stop-color="{B}" stop-opacity="0.35"/><stop offset="0.12" stop-color="{INK}"/><stop offset="0.88" stop-color="{INK}"/><stop offset="1" stop-color="{B}" stop-opacity="0.35"/></linearGradient><radialGradient id="jl" gradientUnits="userSpaceOnUse" cx="{VX}" cy="{JY}" r="{W2*1.1:.0f}"><stop offset="0" stop-color="{A}" stop-opacity=".26"/><stop offset=".5" stop-color="{B}" stop-opacity=".09"/><stop offset="1" stop-color="{B}" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{A}" stop-opacity=".38"/><stop offset="1" stop-color="{A}" stop-opacity="0"/></linearGradient>
 <clipPath id="cj"><rect y="{Y0}" width="{W}" height="{JY-Y0}"/></clipPath><clipPath id="cn"><rect y="{Y0}" width="{W}" height="{H-Y0}"/></clipPath><clipPath id="r"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>'''
     dy=230 if phone else 300
     b+=f'<g clip-path="url(#r)"><rect width="{W}" height="{H}" fill="#0a1a25"/><image href="{img}" x="{ix}" y="{iy}" width="{iz}" height="{iz}" mask="url(#fade)"/><rect y="{dy}" width="{W}" height="{H-dy}" fill="url(#dn)"/>{pet}{road}<g clip-path="url(#cj)">{holds}</g>{line}{labs}<g clip-path="url(#cn)">{notes}</g>{hits}'
-    b+='<g class="pf">'+T(VX,PY,"PERFECT",30,"#fff",800,c+' letter-spacing="2"')+"</g>"; e='text-anchor="end"'
+    b+='<g class="pf">'+T(VX,PY,"PERFECT",30,"url(#pg)",800,c+' letter-spacing="2"')+"</g>"; e='text-anchor="end"'
     if phone: b+=T(20,340,"An Nguyen",42,INK,700,'letter-spacing="-1"')+T(21,366,"Data Science and Economics",16,INK)+T(21,388,"UW-Madison",15,"#c4d6df")+combo(380,340,34)+T(380,362,"day combo",14,"#c4d6df",400,e)
     else: b+=T(28,452,"An Nguyen",48,INK,700,'letter-spacing="-1.3"')+T(30,484,"Data Science and Economics",17,INK)+T(30,506,"University of Wisconsin-Madison",14,"#c4d6df")+combo(822,52,40)+T(822,74,"day combo",14,"#c4d6df",400,e)
     return wrap(H,css,b+"</g>","An Nguyen, Data Science and Economics at UW-Madison. Five lanes: Python, SQL, Data Science, Economics, ML.",W)
@@ -126,12 +136,13 @@ def deco(W,H,g):
 DC=".dc{animation:dc 9s ease-in-out infinite alternate}@keyframes dc{from{transform:translate(0,4px) rotate(-8deg)}to{transform:translate(0,-4px) rotate(14deg)}}"
 # set list: one file per row so each row can be a link
 S=[("Macro Event Lab","Who predicted the economy best, before the numbers were revised?","Python, DuckDB, React","macro-event-lab"),("Shrinkflation Detective","Finds packages that shrink while the price stays the same.","Python, Kafka, Spark","shrinkflation-detective"),("Same Wallet","Shows when an ad A/B test leads to the wrong launch.","Python, DuckDB, React","ad-auction-interference-sim"),("ChatRAG","Answers questions from company documents, with sources.","FastAPI, React, pgvector","chatRAG"),("HiddenCare","Tests who a diabetes screening model leaves out.","Python","HiddenCare")]
+SW={'Python, DuckDB, React': 332.8, 'Python, Kafka, Spark': 298.5, 'FastAPI, React, pgvector': 354.6, 'Python': 103.0}  # widths at 32 px
 rows=[]
-D1=[[("t",596,64,2.4,B,.16),("ring",636,18,.7,P,.35)],[("to",604,20,1.1,A,.4),("dot",640,50,.8,K,.45)],[("ring",600,58,2,C,.4),("star",644,22,.7,P,.5)],[("t",628,6,2.2,C,.22),("to",596,48,.8,K,.4)],[("star",602,24,.8,A,.5),("t",642,62,1.9,B,.16)]]
+D1=[[("t",596,64,2.4,B,.16),("ring",636,18,.7,P,.35)],[("to",604,20,1.1,A,.4),("dot",640,50,.8,K,.45)],[("ring",600,58,2,C,.4),("star",644,22,.7,P,.5)],[("t",612,6,2.2,C,.22),("to",586,48,.8,K,.4)],[("star",602,24,.8,A,.5),("t",642,62,1.9,B,.16)]]
 D2=[[("t",374,104,3,B,.16),("ring",366,26,.8,P,.35)],[("to",368,30,1.2,A,.4),("dot",378,96,.9,K,.45)],[("ring",382,100,2.4,C,.4),("star",364,28,.8,P,.5)],[("t",382,12,2.8,C,.22),("to",366,94,.9,K,.4)],[("star",368,30,.9,A,.5),("t",378,106,2.6,B,.16)]]
 for i,(n,d,s,r) in enumerate(S):
-    eq=lambda x,y:"".join(f'<rect class="e" style="animation-delay:-{random.uniform(0,1.4):.2f}s;animation-duration:{random.uniform(.9,1.5):.2f}s" x="{x+q*8}" y="{y}" width="5" height="28" rx="2.5" fill="{[C,B,A,P][q]}"/>' for q in range(4))
-    save(f"rhythm-2-track{i+1}.svg",wrap(68,EQ+DC,f'<rect x=".5" y=".5" width="845" height="67" rx="12" fill="#0b1a24" stroke="#21394a"/>'+deco(846,68,D1[i])+eq(30,20)+T(84,30,n,18,INK,650)+T(84,52,d,14,SUB)+T(820,41,s,13,A,500,'text-anchor="end"'),f"{n}. {d}"))
+    eq=lambda x,y:"".join(f'<rect x="{x+q*8}" y="{y}" width="5" height="28" rx="2.5" fill="{[C,B,A,P][q]}" opacity=".16"/>' for q in range(4))+"".join(f'<rect class="e" style="animation-delay:-{random.uniform(0,1.4):.2f}s;animation-duration:{random.uniform(.9,1.5):.2f}s" x="{x+q*8}" y="{y}" width="5" height="28" rx="2.5" fill="{[C,B,A,P][q]}"/>' for q in range(4))
+    save(f"rhythm-2-track{i+1}.svg",wrap(68,EQ+DC,f'<rect x=".5" y=".5" width="845" height="67" rx="12" fill="#0b1a24" stroke="#21394a"/>'+deco(846,68,D1[i])+eq(30,20)+T(84,30,n,18,INK,650)+T(84,52,d,14,SUB)+(lambda w:f'<rect x="{828-w:.1f}" y="20" width="{w:.1f}" height="28" rx="8" fill="#10293a" stroke="{B}" stroke-opacity=".45"/>'+T(round(828-w/2,1),39,s,13,A,500,'text-anchor="middle"'))(SW[s]*13/32+26),f"{n}. {d}"))
     L=textwrap.wrap(d,40); h=66+20*len(L)+14
     save(f"rhythm-2-track{i+1}-phone.svg",wrap(h,EQ+DC,f'<rect x=".5" y=".5" width="399" height="{h-1}" rx="14" fill="#0b1a24" stroke="#21394a"/>'+deco(400,h,D2[i])+eq(20,20)+T(66,34,n,20,INK,650)+"".join(T(66,58+20*q,z,15.5,"#b4c7d2") for q,z in enumerate(L))+T(66,62+20*len(L),s,14,A,500),f"{n}. {d}",400)); rows.append((i+1,r,n,d))
 # skills: each group is a lane, each tool is a note on it
@@ -158,16 +169,18 @@ flowers=lambda G:"".join(f'<g transform="translate({x} {y}) scale({s})"><g class
 FC=DC+".fl{animation:fl 6s ease-in-out infinite alternate}@keyframes fl{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}"
 RA=f"All Perfect on rhythm games. {N['total']:,} contributions, {N['active']} active days, {N['streak']} day streak, {N['top']} on the best day."
 # result screen
+box=lambda x,y,w,v,l,z=13:f'<rect x="{x}" y="{y}" width="{w}" height="66" rx="11" fill="#10293a" fill-opacity=".55" stroke="{A}" stroke-opacity=".2"/><rect x="{x+14}" y="{y}" width="28" height="2" rx="1" fill="{A}"/>'+T(x+14,y+34,v,28,INK,700)+T(x+14,y+54,l,z,"#b4c7d2")
+AP=f'<defs><linearGradient id="ap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset=".55" stop-color="{A}"/><stop offset="1" stop-color="{B}"/></linearGradient></defs>'
 st=[(f"{N['total']:,}","contributions"),(str(N["active"]),"active days"),(str(N["streak"]),"max combo, days"),(str(N["top"]),"best day")]
 b=f'<rect x=".5" y=".5" width="845" height="231" rx="16" fill="#0a1a25" stroke="#21394a"/>'
-b+=deco(846,232,[("t",690,214,3.4,C,.2),("to",690,40,1.1,A,.4),("star",770,150,.9,K,.5),("ring",812,196,1.7,B,.35)])
+b+=deco(846,232,[("t",736,216,3.4,C,.2),("to",690,40,1.1,A,.4),("star",770,150,.9,K,.5),("ring",812,196,1.7,B,.35)])
 b+=flowers([(800,36,2.4,B),(764,24,1.4,A),(822,78,1.5,C),(782,70,1,P)])
-b+=T(30,66,"ALL PERFECT",40,A,800,'letter-spacing="3"')+T(30,94,"on rhythm games. My Python scripts still need a second try.",16,INK)
-b+="".join(T(30+i*165,158,v,30,INK,700)+T(30+i*165,180,l,13,SUB) for i,(v,l) in enumerate(st))+T(30,212,"Off stage: violin, piano, composing, game dev, esports.",14,SUB)
+b+=AP+T(30,62,"ALL PERFECT",40,"url(#ap)",800,'letter-spacing="3"')+T(30,92,"on rhythm games. My Python scripts still need a second try.",16,INK)
+b+="".join(box(30+i*162,116,150,v,l) for i,(v,l) in enumerate(st))+T(30,212,"Off stage: violin, piano, composing, game dev, esports.",14,SUB)
 save("rhythm-3-result.svg",wrap(232,FC,b,RA))
-b='<rect x=".5" y=".5" width="399" height="331" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,332,[("t",380,300,3.4,C,.2),("star",358,130,.9,K,.5),("ring",372,222,1.4,B,.35),("to",340,264,.8,A,.4)])+flowers([(364,30,2,B),(334,20,1.2,A),(380,64,1.3,C)])+T(20,58,"ALL PERFECT",36,A,800,'letter-spacing="2"')+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
-b+="".join(T(20+(i%2)*180,166+(i//2)*68,v,32,INK,700)+T(20+(i%2)*180,188+(i//2)*68,l,15,"#b4c7d2") for i,(v,l) in enumerate(st))+T(20,292,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(20,313,"game dev, esports.",15,"#b4c7d2")
-save("rhythm-3-result-phone.svg",wrap(332,FC,b,RA,400))
+b='<rect x=".5" y=".5" width="399" height="339" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,340,[("t",384,318,3.2,C,.2),("star",338,96,.8,K,.5),("to",330,312,.8,A,.4)])+flowers([(364,30,2,B),(334,20,1.2,A),(380,64,1.3,C)])+AP+T(20,58,"ALL PERFECT",36,"url(#ap)",800,'letter-spacing="2"')+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
+b+="".join(box(20+(i%2)*184,130+(i//2)*76,176,v,l,15) for i,(v,l) in enumerate(st))+T(20,302,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(20,322,"game dev, esports.",15,"#b4c7d2")
+save("rhythm-3-result-phone.svg",wrap(340,FC,b,RA,400))
 
 # intro: a story dialogue box, name plate on top and text that wipes in
 HI="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I like checking whether a number means what people think it means: an inflation report, a price on a shelf, the result of an A/B test."
