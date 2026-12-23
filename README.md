@@ -1,4 +1,4 @@
-<picture><source media="(max-width: 767px)" srcset="assets/rhythm-1-stage-phone.svg?v=c9c80e8b"><img src="assets/rhythm-1-stage.svg?v=4540f063" width="846" alt="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning."></picture>
+<picture><source media="(max-width: 767px)" srcset="assets/rhythm-1-stage-phone.svg?v=4ea48c34"><img src="assets/rhythm-1-stage.svg?v=0a01cbeb" width="846" alt="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning."></picture>
 
 <picture><source media="(max-width: 767px)" srcset="assets/rhythm-5-intro-phone.svg?v=d810f2ad"><img src="assets/rhythm-5-intro.svg?v=aecef2ae" width="846" alt="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I like checking whether a number means what people think it means: an inflation report, a price on a shelf, the result of an A/B test."></picture>
 
@@ -18,4 +18,4 @@
 
 ### Result
 
-<picture><source media="(max-width: 767px)" srcset="assets/rhythm-3-result-phone.svg?v=a5d4d1df"><img src="assets/rhythm-3-result.svg?v=b31f8778" width="846" alt="All Perfect on rhythm games. 3,140 contributions, 200 active days, 36 day streak, 99 on the best day. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."></picture>
+<picture><source media="(max-width: 767px)" srcset="assets/rhythm-3-result-phone.svg?v=c72432e5"><img src="assets/rhythm-3-result.svg?v=184e26ad" width="846" alt="All Perfect on rhythm games. 3,140 contributions, 199 active days, 36 day streak, 99 on the best day. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."></picture>
