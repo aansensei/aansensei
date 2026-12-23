@@ -1,0 +1,23 @@
+name: Update numbers
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: numbers
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 stage/build.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # the bot is the author, so this commit does not add to my own streak
+      - run: |
+          git add README.md assets
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update numbers"
+          git push
