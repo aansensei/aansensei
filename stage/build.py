@@ -1,6 +1,6 @@
 # draws every picture on the profile, run: python stage/build.py
 # reads the numbers from GitHub, needs GITHUB_TOKEN
-import base64,hashlib,html,json,math,os,pathlib,random,textwrap,urllib.request
+import base64,hashlib,html,json,math,os,pathlib,random,re,textwrap,urllib.request
 ROOT=pathlib.Path(__file__).resolve().parent.parent; O=ROOT/"assets"
 
 def fetch(login):
@@ -18,6 +18,9 @@ def numbers(cal):
 N=numbers(fetch("aansensei")) if __name__=="__main__" else json.loads(os.environ["STAGE_NUMBERS"])
 F="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
 BG,INK,SUB,A,B,C,P,K="#0d1117","#f2fafd","#9fb6c3","#83d5ec","#44b7d9","#288fc3","#e5f6f9","#f7c6d3"
+# shine, art colors and rings differ from the text colors by one step, so the light theme can treat them apart
+SH,A2,B2,K2,P2,RG="#f2fafe","#83d5ed","#44b7da","#f7c6d4","#e5f6fa","#f2faff"
+LIGHT={BG:"#f4fbfe",INK:"#0b2c3d",SUB:"#4f6c7a",A:"#17769a",B:"#1f79ab",P:"#5b6fb8",K:"#b8466c",SH:"#ffffff",K2:"#f29ab4",P2:"#a9c4f5",RG:"#17769a","#8ff0d6":"#2fc4a1","#0a1a25":"#f4fbfe","#0b1a24":"#f4fbfe","#21394a":"#c3e2ee","#10293a":"#e1f3fa","#2a4c60":"#b5dae9","#2f5a70":"#9ed3e6","#0f2b3b":"#e1f4fb","#0b2230":"#ffffff","#081721":"#eaf7fc","#c4d6df":"#3d5f70","#b4c7d2":"#46687a","#4fe3d3":"#0fae9e","#7cc4ff":"#3b8ff0","#b3a4ff":"#8265f0","#ff9ccb":"#ef5a9d","#ffd86b":"#e39a10","#a6ea8f":"#4cb338"}
 def T(x,y,s,z,f=INK,w=400,e=""): return f'<text x="{x}" y="{y}" font-size="{z}" fill="{f}" font-weight="{w}" {e}>{html.escape(s)}</text>'
 def wrap(h,css,b,label,w=846): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{F}" role="img" aria-label="{label}"><style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>{b}</svg>'
 lanes=["Python","SQL","Data Science","Economics","ML"]
@@ -38,20 +41,20 @@ def stage(phone):
     def tile(cx,f,k,s=1):
         px=lambda x,y:(VX+(x-VX)*s,VY+(y-VY)*s)
         def bar(x,y,w,h,rx,fill,e=""): a,b_=px(x,y); return f'<rect x="{a:.1f}" y="{b_:.1f}" width="{w*s:.1f}" height="{h*s:.1f}" rx="{rx*s:.1f}" fill="{fill}"{e}/>'
-        w=lw-10; x=cx-w/2; f=f"url(#{ {A:'gt',K:'gf',G:'gm'}[f] })"; edge=f' stroke="{INK}" stroke-opacity=".7" stroke-width="{1.1*s:.2f}"'
+        w=lw-10; x=cx-w/2; f=f"url(#{ {A:'gt',K:'gf',G:'gm'}[f] })"; edge=f' stroke="{SH}" stroke-opacity=".7" stroke-width="{1.1*s:.2f}"'
         if k=='r':
             a,b_=px(cx,JY); q=8*s
             return bar(x,JY-5,w,10,4,f,edge)+f'<path d="M{a:.1f} {b_-q:.1f}l{q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {-q:.1f}Z" fill="#fff"/>'
-        o=bar(x,JY-nh/2,w,nh,6,f,edge)+bar(x+4,JY-nh/2+2.5,w-8,4,2,INK,' opacity=".75"')+bar(x+6,JY+nh/2-4,w-12,2,1,"#0a1a25",' opacity=".28"')
-        if k=='f': a,b_=px(cx,JY); o+=f'<path d="M{a-17*s:.1f} {b_-17*s:.1f}l{17*s:.1f} {-14*s:.1f}l{17*s:.1f} {14*s:.1f}" fill="none" stroke="{K}" stroke-width="{6*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/><path d="M{a-13*s:.1f} {b_-18.5*s:.1f}l{13*s:.1f} {-10.5*s:.1f}l{13*s:.1f} {10.5*s:.1f}" fill="none" stroke="{INK}" stroke-width="{2*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
+        o=bar(x,JY-nh/2,w,nh,6,f,edge)+bar(x+4,JY-nh/2+2.5,w-8,4,2,SH,' opacity=".75"')+bar(x+6,JY+nh/2-4,w-12,2,1,"#0a1a26",' opacity=".28"')
+        if k=='f': a,b_=px(cx,JY); o+=f'<path d="M{a-17*s:.1f} {b_-17*s:.1f}l{17*s:.1f} {-14*s:.1f}l{17*s:.1f} {14*s:.1f}" fill="none" stroke="{K}" stroke-width="{6*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/><path d="M{a-13*s:.1f} {b_-18.5*s:.1f}l{13*s:.1f} {-10.5*s:.1f}l{13*s:.1f} {10.5*s:.1f}" fill="none" stroke="{SH}" stroke-width="{2*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
         return o
     times=[]
     def hit(cx,t,big):
         times.append(round(t+TR,2))
         if big:
             q=lw/89; ry=12 if phone else 14
-            pt="".join(f'<path d="M0-5C3.2-3 3.2 2 0 5C-3.2 2-3.2-3 0-5Z" transform="translate({cx+x*q:.0f} {JY+y*q:.0f}) rotate({a})" fill="{c}"/>' for x,y,a,c in ((-34,-18,-32,A),(33,-20,28,INK),(-14,-29,-14,INK),(17,-27,22,A)))
-            g=f'<path d="M{cx-lw/2:.0f} {JY}L{cx-lw*.32:.0f} {JY-bh}H{cx+lw*.32:.0f}L{cx+lw/2:.0f} {JY}Z" fill="url(#beam)"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.57:.0f}" ry="{ry}" fill="none" stroke="{INK}" stroke-width="2.4"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.42:.0f}" ry="{ry*.7:.1f}" fill="none" stroke="{A}" stroke-width="1.4"/>'+pt
+            pt="".join(f'<path d="M0-5C3.2-3 3.2 2 0 5C-3.2 2-3.2-3 0-5Z" transform="translate({cx+x*q:.0f} {JY+y*q:.0f}) rotate({a})" fill="{c}"/>' for x,y,a,c in ((-34,-18,-32,A),(33,-20,28,RG),(-14,-29,-14,RG),(17,-27,22,A)))
+            g=f'<path d="M{cx-lw/2:.0f} {JY}L{cx-lw*.32:.0f} {JY-bh}H{cx+lw*.32:.0f}L{cx+lw/2:.0f} {JY}Z" fill="url(#beam)"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.57:.0f}" ry="{ry}" fill="none" stroke="{RG}" stroke-width="2.4"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.42:.0f}" ry="{ry*.7:.1f}" fill="none" stroke="{A}" stroke-width="1.4"/>'+pt
         else: g=f'<path d="M{cx:.0f} {JY-24}l5 19l19 5l-19 5l-5 19l-5-19l-19-5l19-5Z" fill="{G}"/>'
         return f'<g class="ht" style="animation-delay:{t+TR:.2f}s;transform-origin:{cx:.0f}px {JY}px">{g}</g>'
     # a phrase scales at a constant rate, so every part of it crosses the line on time
@@ -106,13 +109,13 @@ def stage(phone):
         if phone:
             for q,z in enumerate(s.split()): labs+=T(round(cx),599+q*16,z,14,INK,600,c)
         else: labs+=T(round(at(cx,470)),475,s,15,INK,600,c)
-    pet="".join(f'<g transform="translate({random.randint(60,W)} {random.randint(-40,0)}) scale({random.uniform(.7,1.2):.2f})"><path class="pt" style="animation-delay:-{random.uniform(0,11):.1f}s" d="M0-8C6-5 6 3 0 8C-6 3-6-5 0-8Z" fill="{random.choice([P,A,K])}" opacity=".8"/></g>' for _ in range(6 if phone else 9))
+    pet="".join(f'<g transform="translate({random.randint(60,W)} {random.randint(-40,0)}) scale({random.uniform(.7,1.2):.2f})"><path class="pt" style="animation-delay:-{random.uniform(0,11):.1f}s" d="M0-8C6-5 6 3 0 8C-6 3-6-5 0-8Z" fill="{random.choice([P2,A2,K2])}" opacity=".8"/></g>' for _ in range(6 if phone else 9))
     ix,iy,iz=(-24,-14,440) if phone else (-22,0,520)
     grad='<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fade"><rect width="400" height="420" fill="url(#m)"/></mask>' if phone else f'<linearGradient id="m"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fade"><rect width="496" height="{H}" fill="url(#m)"/></mask>'
     b=f'''<defs>{grad}
 <linearGradient id="dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG}" stop-opacity="0"/><stop offset=".75" stop-color="{BG}" stop-opacity=".9"/><stop offset="1" stop-color="{BG}" stop-opacity=".96"/></linearGradient>
 <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2230" stop-opacity=".2"/><stop offset=".4" stop-color="#0b2230" stop-opacity=".88"/><stop offset="1" stop-color="#081721" stop-opacity=".96"/></linearGradient>
-<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="0.26" stop-color="{A}"/><stop offset="0.78" stop-color="{B}"/><stop offset="1" stop-color="{C}"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="0.35" stop-color="{G}"/><stop offset="1" stop-color="#4fc9ad"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="0.32" stop-color="{K}"/><stop offset="1" stop-color="#eaa3b7"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{A}"/></linearGradient><linearGradient id="rail" gradientUnits="userSpaceOnUse" x1="0" y1="{Y0}" x2="0" y2="{H}"><stop offset="0" stop-color="{A}" stop-opacity="0"/><stop offset="0.18" stop-color="{A}" stop-opacity="0.85"/><stop offset="1" stop-color="{A}" stop-opacity="0.95"/></linearGradient><linearGradient id="jb" gradientUnits="userSpaceOnUse" x1="{VX-W2}" y1="0" x2="{VX+W2}" y2="0"><stop offset="0" stop-color="{B}" stop-opacity="0.35"/><stop offset="0.12" stop-color="{INK}"/><stop offset="0.88" stop-color="{INK}"/><stop offset="1" stop-color="{B}" stop-opacity="0.35"/></linearGradient><radialGradient id="jl" gradientUnits="userSpaceOnUse" cx="{VX}" cy="{JY}" r="{W2*1.1:.0f}"><stop offset="0" stop-color="{A}" stop-opacity=".26"/><stop offset=".5" stop-color="{B}" stop-opacity=".09"/><stop offset="1" stop-color="{B}" stop-opacity="0"/></radialGradient>
+<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.26" stop-color="{A2}"/><stop offset="0.78" stop-color="{B2}"/><stop offset="1" stop-color="{C}"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.35" stop-color="{G}"/><stop offset="1" stop-color="#4fc9ad"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.32" stop-color="{K2}"/><stop offset="1" stop-color="#eaa3b7"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{A}"/></linearGradient><linearGradient id="rail" gradientUnits="userSpaceOnUse" x1="0" y1="{Y0}" x2="0" y2="{H}"><stop offset="0" stop-color="{A}" stop-opacity="0"/><stop offset="0.18" stop-color="{A}" stop-opacity="0.85"/><stop offset="1" stop-color="{A}" stop-opacity="0.95"/></linearGradient><linearGradient id="jb" gradientUnits="userSpaceOnUse" x1="{VX-W2}" y1="0" x2="{VX+W2}" y2="0"><stop offset="0" stop-color="{B}" stop-opacity="0.35"/><stop offset="0.12" stop-color="{RG}"/><stop offset="0.88" stop-color="{RG}"/><stop offset="1" stop-color="{B}" stop-opacity="0.35"/></linearGradient><radialGradient id="jl" gradientUnits="userSpaceOnUse" cx="{VX}" cy="{JY}" r="{W2*1.1:.0f}"><stop offset="0" stop-color="{A2}" stop-opacity=".26"/><stop offset=".5" stop-color="{B2}" stop-opacity=".09"/><stop offset="1" stop-color="{B2}" stop-opacity="0"/></radialGradient>
 <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{A}" stop-opacity=".38"/><stop offset="1" stop-color="{A}" stop-opacity="0"/></linearGradient>
 <clipPath id="cj"><rect y="{Y0}" width="{W}" height="{JY-Y0}"/></clipPath><clipPath id="cn"><rect y="{Y0}" width="{W}" height="{H-Y0}"/></clipPath><clipPath id="r"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>'''
     dy=230 if phone else 300
@@ -122,7 +125,10 @@ def stage(phone):
     else: b+=T(28,452,"An Nguyen",48,INK,700,'letter-spacing="-1.3"')+T(30,484,"Data Science and Economics",17,INK)+T(30,506,"University of Wisconsin-Madison",14,"#c4d6df")+combo(822,52,40)+T(822,74,"day combo",14,"#c4d6df",400,e)
     return wrap(H,css,b+"</g>","An Nguyen, Data Science and Economics at UW-Madison. Five lanes: Python, SQL, Data Science, Economics, ML.",W)
 VER={}
-def save(n,s): VER[n]=hashlib.sha256(s.encode()).hexdigest()[:8]; (O/n).write_text(s,encoding="utf-8",newline="\n")
+def save(n,s):
+    # every picture is saved twice, the light one is the same drawing with swapped colors
+    for f,x in ((n,s),(n[:-4]+"-light.svg",re.sub("|".join(LIGHT),lambda m:LIGHT[m[0]],s))):
+        VER[f]=hashlib.sha256(x.encode()).hexdigest()[:8]; (O/f).write_text(x,encoding="utf-8",newline="\n")
 for ph in (0,1): save("rhythm-1-stage"+"-phone"*ph+".svg",stage(ph))
 EQ=".e{transform-box:fill-box;transform-origin:50% 100%;animation:e 1.2s ease-in-out infinite alternate}@keyframes e{from{transform:scaleY(.25)}to{transform:scaleY(1)}}"
 # light shapes that drift slowly behind the text: (kind, x, y, size, color, opacity)
@@ -196,11 +202,11 @@ def title(x,y,z):
 st=[(N['total'],"contributions"),(N["active"],"active days"),(N["streak"],"max combo, days"),(N["top"],"best day")]
 b=f'<rect x=".5" y=".5" width="845" height="231" rx="16" fill="#0a1a25" stroke="#21394a"/>'
 b+=deco(846,232,[("t",736,216,3.4,C,.2),("to",690,40,1.1,A,.4),("star",770,150,.9,K,.5),("ring",812,196,1.7,B,.35)])
-b+=flowers([(800,36,2.4,B),(764,24,1.4,A),(822,78,1.5,C),(782,70,1,P)])
+b+=flowers([(800,36,2.4,B2),(764,24,1.4,A2),(822,78,1.5,C),(782,70,1,P)])
 b+=title(30,62,40)[0]+T(30,92,"on rhythm games. My Python scripts still need a second try.",16,INK)
 b+="".join(box(30+i*162,116,150,v,l,i) for i,(v,l) in enumerate(st))+T(30,212,"Off stage: violin, piano, composing, game dev, esports.",14,SUB)
 save("rhythm-3-result.svg",wrap(232,FC+title(30,62,40)[1],b,RA))
-b='<rect x=".5" y=".5" width="399" height="339" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,340,[("t",384,318,3.2,C,.2),("star",338,96,.8,K,.5),("to",330,312,.8,A,.4)])+flowers([(364,30,2,B),(334,20,1.2,A),(380,64,1.3,C)])+title(20,58,36)[0]+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
+b='<rect x=".5" y=".5" width="399" height="339" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,340,[("t",384,318,3.2,C,.2),("star",338,96,.8,K,.5),("to",330,312,.8,A,.4)])+flowers([(364,30,2,B2),(334,20,1.2,A2),(380,64,1.3,C)])+title(20,58,36)[0]+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
 b+="".join(box(20+(i%2)*184,130+(i//2)*76,176,v,l,i,15) for i,(v,l) in enumerate(st))+T(20,302,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(20,322,"game dev, esports.",15,"#b4c7d2")
 save("rhythm-3-result-phone.svg",wrap(340,FC+title(20,58,36)[1],b,RA,400))
 
@@ -210,7 +216,7 @@ def intro(phone):
     W,z,lh,x=(400,17,27,24) if phone else (846,18,30,34); top=22
     L=("Hi, I'm An. I'm a sophomore at|UW-Madison studying Data Science|and Economics.|I like checking whether a number means|what people think it means: an inflation|report, a price on a shelf, the result|of an A/B test." if phone else "Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics.|I like checking whether a number means what people think it means:|an inflation report, a price on a shelf, the result of an A/B test.").split("|")
     assert " ".join(L)==HI; h=top+44+lh*len(L)+(30 if phone else 14)
-    b=f'<defs><linearGradient id="g"><stop offset="0" stop-color="#0f2b3b"/><stop offset="1" stop-color="#0a1a25"/></linearGradient><linearGradient id="n"><stop offset="0" stop-color="{A}"/><stop offset="1" stop-color="{B}"/></linearGradient></defs>'
+    b=f'<defs><linearGradient id="g"><stop offset="0" stop-color="#0f2b3b"/><stop offset="1" stop-color="#0a1a25"/></linearGradient><linearGradient id="n"><stop offset="0" stop-color="{A2}"/><stop offset="1" stop-color="{B2}"/></linearGradient></defs>'
     b+=f'<rect x="1" y="{top}" width="{W-2}" height="{h-top-1}" rx="18" fill="url(#g)" stroke="#2f5a70" stroke-width="1.5"/><rect x="{x-6}" y="3" width="86" height="38" rx="12" fill="url(#n)"/>'
     b+=T(x+16,29,"An",20,"#06202c",750)+"".join(f'<rect class="v" style="animation-delay:-{q*.23:.2f}s" x="{x+48+q*7}" y="13" width="4" height="18" rx="2" fill="#06202c"/>' for q in range(3))
     b+=f'<g transform="translate(0 {top})">'+deco(W,h-top,[("t",380,150,3.6,B,.16),("to",366,30,1,A,.4),("star",330,h-top-26,.8,K,.5),("ring",386,84,1.1,P,.3)] if phone else [("t",800,34,4.4,B,.16),("to",724,26,1.1,A,.4),("star",770,88,.9,K,.55),("ring",700,112,1.8,C,.4),("dot",746,60,.7,P,.4)])+"</g>"
@@ -226,13 +232,17 @@ def button(n,f):
 save("link-portfolio.svg",button("Portfolio",A)); save("link-linkedin.svg",button("LinkedIn",K))
 
 url=lambda f:f"assets/{f}?v={VER[f]}"  # new file, new link, so no old picture stays in the cache
-pic=lambda f,alt,w=846:f'<picture><source media="(max-width: 767px)" srcset="{url(f+"-phone.svg")}"><img src="{url(f+".svg")}" width="{w}" alt="{alt}"></picture>'
+# GitHub drops the width rule from a source it recognizes as themed (it looks for "scheme: dark" with a space)
+# so the phone source is written without the space and follows the device theme
+DK='media="(prefers-color-scheme: dark)"'
+pic=lambda f,alt,w=846:f'<picture><source media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="{url(f+"-phone.svg")}"><source media="(max-width: 767px)" srcset="{url(f+"-phone-light.svg")}"><source {DK} srcset="{url(f+".svg")}"><img src="{url(f+"-light.svg")}" width="{w}" alt="{alt}"></picture>'
+btn=lambda f,alt:f'<picture><source {DK} srcset="{url(f+".svg")}"><img src="{url(f+"-light.svg")}" height="44" alt="{alt}"></picture>'
 ALT="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning."
 readme=f"""{pic("rhythm-1-stage",ALT)}
 
 {pic("rhythm-5-intro",HI)}
 
-<a href="https://aansensei.dev"><img src="{url("link-portfolio.svg")}" height="44" alt="Portfolio"></a> <a href="https://www.linkedin.com/in/cao-thien-an-nguyen"><img src="{url("link-linkedin.svg")}" height="44" alt="LinkedIn"></a>
+<a href="https://aansensei.dev">{btn("link-portfolio","Portfolio")}</a> <a href="https://www.linkedin.com/in/cao-thien-an-nguyen">{btn("link-linkedin","LinkedIn")}</a>
 
 ### Set list
 
