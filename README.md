@@ -18,4 +18,4 @@
 
 ### Result
 
-<picture><source media="(max-width: 767px)" srcset="assets/rhythm-3-result-phone.svg?v=f53cdcf2"><img src="assets/rhythm-3-result.svg?v=0912e393" width="846" alt="All Perfect on rhythm games. 3,139 contributions, 199 active days, 36 day streak, 99 on the best day. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."></picture>
+<picture><source media="(max-width: 767px)" srcset="assets/rhythm-3-result-phone.svg?v=a5d4d1df"><img src="assets/rhythm-3-result.svg?v=b31f8778" width="846" alt="All Perfect on rhythm games. 3,140 contributions, 200 active days, 36 day streak, 99 on the best day. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."></picture>
