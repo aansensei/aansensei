@@ -1,12 +1,8 @@
 <picture><source media="(max-width: 767px)" srcset="assets/rhythm-1-stage-phone.svg?v=2"><img src="assets/rhythm-1-stage.svg?v=2" width="846" alt="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning."></picture>
 
-**Hi, I'm An.** I'm a sophomore at UW-Madison studying Data Science and Economics. I like checking whether a number means what people think it means: an inflation report, a price on a shelf, the result of an A/B test.
+<picture><source media="(max-width: 767px)" srcset="assets/rhythm-5-intro-phone.svg?v=2"><img src="assets/rhythm-5-intro.svg?v=2" width="846" alt="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I like checking whether a number means what people think it means: an inflation report, a price on a shelf, the result of an A/B test."></picture>
 
-- **Interned** at SADEC Technology, where I built [ChatRAG](https://github.com/aansensei/chatRAG), an assistant that answers from company documents and shows its sources.
-- **Co-authored** [a published paper](https://irjems.org/irjems-v3i8p112.html) on the shortage of skilled workers in Vietnam's semiconductor industry.
-- **Building now:** [Same Wallet](https://github.com/aansensei/ad-auction-interference-sim), an ad auction simulator that shows when an A/B test leads to the wrong decision.
-
-[Portfolio](https://aansensei.dev) · [LinkedIn](https://www.linkedin.com/in/cao-thien-an-nguyen)
+<a href="https://aansensei.dev"><img src="assets/link-portfolio.svg?v=2" height="44" alt="Portfolio"></a> <a href="https://www.linkedin.com/in/cao-thien-an-nguyen"><img src="assets/link-linkedin.svg?v=2" height="44" alt="LinkedIn"></a>
 
 ### Set list
 
