@@ -169,18 +169,40 @@ flowers=lambda G:"".join(f'<g transform="translate({x} {y}) scale({s})"><g class
 FC=DC+".fl{animation:fl 6s ease-in-out infinite alternate}@keyframes fl{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}"
 RA=f"All Perfect on rhythm games. {N['total']:,} contributions, {N['active']} active days, {N['streak']} day streak, {N['top']} on the best day."
 # result screen
-box=lambda x,y,w,v,l,z=13:f'<rect x="{x}" y="{y}" width="{w}" height="66" rx="11" fill="#10293a" fill-opacity=".55" stroke="{A}" stroke-opacity=".2"/><rect x="{x+14}" y="{y}" width="28" height="2" rx="1" fill="{A}"/>'+T(x+14,y+34,v,28,INK,700)+T(x+14,y+54,l,z,"#b4c7d2")
-AP=f'<defs><linearGradient id="ap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset=".55" stop-color="{A}"/><stop offset="1" stop-color="{B}"/></linearGradient></defs>'
-st=[(f"{N['total']:,}","contributions"),(str(N["active"]),"active days"),(str(N["streak"]),"max combo, days"),(str(N["top"]),"best day")]
+# numbers count up every 9 s, a README cannot tell when someone scrolls to the card
+CY,ST,DT=9,26,.05
+def count(x,y,v,z,d):
+    o="".join(T(x,y,f"{round(v*(1-(1-q/ST)**3)):,}",z,INK,700,f'class="c" style="animation-delay:{d+q*DT:.2f}s{"" if q else ";animation-fill-mode:backwards"}"') for q in range(ST))
+    return o+T(x,y,f"{v:,}",z,INK,700,f'class="cl" style="animation-delay:{d:.2f}s"')
+box=lambda x,y,w,v,l,i,z=13:f'<rect x="{x}" y="{y}" width="{w}" height="66" rx="11" fill="#10293a" fill-opacity=".55" stroke="{A}" stroke-opacity=".2"/><rect class="ln" style="animation-delay:{.2+i*.15:.2f}s" x="{x+14}" y="{y}" width="{w-28}" height="2" rx="1" fill="{PJ[i]}"/>'+count(x+14,y+34,v,28,.2+i*.15)+T(x+14,y+54,l,z,"#b4c7d2")
+# ALL PERFECT: each letter is a window on one moving color band, letters hop in a wave
+PJ=["#4fe3d3","#ff9ccb","#ffd86b","#b3a4ff","#7cc4ff","#a6ea8f"]
+AW={'A': 30.0, 'L': 22.0, 'P': 26.0, 'E': 22.0, 'R': 27.0, 'F': 22.0, 'C': 25.0, 'T': 25.0, ' ': 11.0}  # letter widths at 40 px
+def title(x,y,z):
+    k=z/40; cs=["#4fe3d3","#7cc4ff","#b3a4ff","#ff9ccb","#ffd86b","#a6ea8f","#4fe3d3"]; per=300*k; cx=x; d=b=""
+    d+=f'<linearGradient id="ap" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{per:.0f}" y2="{per*.25:.0f}" spreadMethod="repeat">'+"".join(f'<stop offset="{i/6:.3f}" stop-color="{c}"/>' for i,c in enumerate(cs))+"</linearGradient>"
+    for i,c in enumerate("ALL PERFECT"):
+        w=AW[c]*k
+        if c!=" ":
+            d+=f'<clipPath id="l{i}">{T(round(cx,1),y,c,z,"#000",900)}</clipPath>'
+            b+=f'<g class="lt" style="animation-delay:{.9+i*.07:.2f}s"><g clip-path="url(#l{i})"><rect class="fw" x="{x-per*1.1:.0f}" y="{y-z}" width="{per*3.6:.0f}" height="{z*1.3:.0f}" fill="url(#ap)"/></g></g>'
+        cx+=w+3*k
+    star="M0-10L2.2-2.2L10 0L2.2 2.2L0 10L-2.2 2.2L-10 0L-2.2-2.2Z"
+    for i,(px,py,s) in enumerate(((-6,-z*.8,.8),((cx-x)*.36,-z*.98,.65),(cx-x+6,-z*.62,1))): b+=f'<g transform="translate({x+px:.0f} {y+py:.0f}) scale({s})"><path class="tw" style="animation-delay:{i*.8:.1f}s" d="{star}" fill="{PJ[i]}"/></g>'
+    # the band moves by one full period, so the loop has no jump
+    m=per*(1+.25**2)
+    css=f".fw{{animation:fw 5s linear infinite}}@keyframes fw{{to{{transform:translateX({m:.2f}px)}}}}.lt{{animation:lt 3.6s ease-in-out infinite}}@keyframes lt{{0%,14%,to{{transform:none}}6%{{transform:translateY(-{6*k:.1f}px)}}}}.tw{{animation:tw 2.4s ease-in-out infinite backwards}}@keyframes tw{{0%,60%,to{{transform:scale(0)}}30%{{transform:scale(1) rotate(45deg)}}}}.c{{opacity:0;animation:c {CY}s linear infinite}}@keyframes c{{0%,{DT/CY*100:.3f}%{{opacity:1}}{DT/CY*100+.001:.3f}%,to{{opacity:0}}}}.cl{{animation:cl {CY}s linear infinite backwards}}@keyframes cl{{0%,{ST*DT/CY*100:.3f}%{{opacity:0}}{ST*DT/CY*100+.001:.3f}%,to{{opacity:1}}}}.ln{{transform-box:fill-box;transform-origin:0 50%;animation:ln {CY}s ease-out infinite backwards}}@keyframes ln{{0%{{transform:scaleX(0)}}14%,to{{transform:none}}}}"
+    return f"<defs>{d}</defs>{b}",css
+st=[(N['total'],"contributions"),(N["active"],"active days"),(N["streak"],"max combo, days"),(N["top"],"best day")]
 b=f'<rect x=".5" y=".5" width="845" height="231" rx="16" fill="#0a1a25" stroke="#21394a"/>'
 b+=deco(846,232,[("t",736,216,3.4,C,.2),("to",690,40,1.1,A,.4),("star",770,150,.9,K,.5),("ring",812,196,1.7,B,.35)])
 b+=flowers([(800,36,2.4,B),(764,24,1.4,A),(822,78,1.5,C),(782,70,1,P)])
-b+=AP+T(30,62,"ALL PERFECT",40,"url(#ap)",800,'letter-spacing="3"')+T(30,92,"on rhythm games. My Python scripts still need a second try.",16,INK)
-b+="".join(box(30+i*162,116,150,v,l) for i,(v,l) in enumerate(st))+T(30,212,"Off stage: violin, piano, composing, game dev, esports.",14,SUB)
-save("rhythm-3-result.svg",wrap(232,FC,b,RA))
-b='<rect x=".5" y=".5" width="399" height="339" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,340,[("t",384,318,3.2,C,.2),("star",338,96,.8,K,.5),("to",330,312,.8,A,.4)])+flowers([(364,30,2,B),(334,20,1.2,A),(380,64,1.3,C)])+AP+T(20,58,"ALL PERFECT",36,"url(#ap)",800,'letter-spacing="2"')+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
-b+="".join(box(20+(i%2)*184,130+(i//2)*76,176,v,l,15) for i,(v,l) in enumerate(st))+T(20,302,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(20,322,"game dev, esports.",15,"#b4c7d2")
-save("rhythm-3-result-phone.svg",wrap(340,FC,b,RA,400))
+b+=title(30,62,40)[0]+T(30,92,"on rhythm games. My Python scripts still need a second try.",16,INK)
+b+="".join(box(30+i*162,116,150,v,l,i) for i,(v,l) in enumerate(st))+T(30,212,"Off stage: violin, piano, composing, game dev, esports.",14,SUB)
+save("rhythm-3-result.svg",wrap(232,FC+title(30,62,40)[1],b,RA))
+b='<rect x=".5" y=".5" width="399" height="339" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,340,[("t",384,318,3.2,C,.2),("star",338,96,.8,K,.5),("to",330,312,.8,A,.4)])+flowers([(364,30,2,B),(334,20,1.2,A),(380,64,1.3,C)])+title(20,58,36)[0]+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
+b+="".join(box(20+(i%2)*184,130+(i//2)*76,176,v,l,i,15) for i,(v,l) in enumerate(st))+T(20,302,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(20,322,"game dev, esports.",15,"#b4c7d2")
+save("rhythm-3-result-phone.svg",wrap(340,FC+title(20,58,36)[1],b,RA,400))
 
 # intro: a story dialogue box, name plate on top and text that wipes in
 HI="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I like checking whether a number means what people think it means: an inflation report, a price on a shelf, the result of an A/B test."
