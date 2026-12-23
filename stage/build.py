@@ -245,5 +245,7 @@ readme=f"""{pic("rhythm-1-stage",ALT)}
 ### Result
 
 {pic("rhythm-3-result",RA+" My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports.")}
+
+<sub>Character art: <a href="https://bsky.app/profile/acacia84847.bsky.social/post/3mog52wa76c2a">Kanade</a> by <a href="https://x.com/acacia84847">acacia (@acacia84847)</a>, cropped and animated for this page. Yoisaki Kanade is from Project Sekai. I do not own the art or the character.</sub>
 """
 (ROOT/"README.md").write_text(readme,encoding="utf-8",newline="\n")
