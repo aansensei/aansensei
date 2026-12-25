@@ -18,6 +18,6 @@
 
 ### Result
 
-<picture><source media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="assets/rhythm-3-result-phone.svg?v=487e0cce"><source media="(max-width: 767px)" srcset="assets/rhythm-3-result-phone-light.svg?v=2570fea9"><source media="(prefers-color-scheme: dark)" srcset="assets/rhythm-3-result.svg?v=31816a25"><img src="assets/rhythm-3-result-light.svg?v=1153f979" width="846" alt="All Perfect on rhythm games. 3,200 contributions, 201 active days, 36 day streak, 99 on the best day. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."></picture>
+<picture><source media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="assets/rhythm-3-result-phone.svg?v=2892888f"><source media="(max-width: 767px)" srcset="assets/rhythm-3-result-phone-light.svg?v=67589ee6"><source media="(prefers-color-scheme: dark)" srcset="assets/rhythm-3-result.svg?v=6eb97084"><img src="assets/rhythm-3-result-light.svg?v=2756c7c1" width="846" alt="All Perfect on rhythm games. 3,284 contributions, 202 active days, 36 day streak, 99 on the best day. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."></picture>
 
 <sub>Character art: <a href="https://bsky.app/profile/acacia84847.bsky.social/post/3mog52wa76c2a">Kanade</a> by <a href="https://x.com/acacia84847">acacia (@acacia84847)</a>, cropped and animated for this page. Yoisaki Kanade is from Project Sekai. I do not own the art or the character.</sub>
