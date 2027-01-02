@@ -470,13 +470,19 @@ def box(i,phone):
          ".ttw{animation:ttw 1.4s ease-in-out infinite}@keyframes ttw{50%{opacity:.2}}"
          ".tgo{animation:tgo 1.4s ease-in-out infinite alternate}@keyframes tgo{to{transform:translateX(3px)}}")
     return b,css
+# Crops of one file are one document to the browser, so screen and tiles run on one clock.
+# The root carries only a viewBox, which lets each crop keep its own shape.
 def sheet(phone):
     W,H,css,b,label=select(phone)
     tw_,th=(140,156) if phone else (282,98); sc=W/(3*tw_); gap=12
+    views=f'<view id="screen" viewBox="0 0 {W} {H}"/>'
     for i in range(len(S)):
         body,tiles=box(i,phone)
-        b+=f'<g transform="translate({(i%3)*tw_*sc:.2f} {H+gap+(i//3)*th*sc:.2f}) scale({sc:.4f})">{body}</g>'
-    return wrap(round(H+gap+2*th*sc),css+tiles,b,label,W)
+        x,y=(i%3)*tw_*sc,H+gap+(i//3)*th*sc
+        b+=f'<g transform="translate({x:.3f} {y:.3f}) scale({sc:.5f})">{body}</g>'
+        views+=f'<view id="t{i+1}" viewBox="{x:.3f} {y:.3f} {tw_*sc:.3f} {th*sc:.3f}"/>'
+    total=round(H+gap+2*th*sc)
+    return wrap(total,css+tiles,views+b,label,W).replace(f' width="{W}" height="{total}"',"",1)
 for ph in (0,1): themed("select-1-screen"+"-phone"*ph,sheet(ph))
 
 # year beatmap: every active day is a cut stone, a line sweeps the year and lights them
@@ -720,6 +726,8 @@ url=lambda f:f"assets/{f}?v={VER[f]}"  # new file, new link, so no old picture s
 DK='media="(prefers-color-scheme: dark)"'
 pic=lambda f,alt,w=846:f'<picture><source media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="{url(f+"-phone.svg")}"><source media="(max-width: 767px)" srcset="{url(f+"-phone-light.svg")}"><source {DK} srcset="{url(f+".svg")}"><img src="{url(f+"-light.svg")}" width="{w}" alt="{alt}"></picture>'
 btn=lambda f,alt:f'<picture><source {DK} srcset="{url(f+".svg")}"><img src="{url(f+"-light.svg")}" height="44" alt="{alt}"></picture>'
+# one crop of the set list picture, named by its view
+crop=lambda v,alt,w:re.sub(r'(\.svg\?v=\w+)"',rf'\1#{v}"',pic("select-1-screen",alt,w))
 ALT="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning."
 readme=f"""{pic("rhythm-1-stage",ALT)}
 
@@ -729,9 +737,9 @@ readme=f"""{pic("rhythm-1-stage",ALT)}
 
 ### Set list
 
-<a href="https://aansensei.dev/set-list/">{pic("select-1-screen","Set list, a song select screen. Open it to pick a track.")}</a>
+<a href="https://aansensei.dev/set-list/">{crop("screen","Set list, a song select screen. Open it to pick a track.",846)}</a>
 
-<p align="center"><sub>Open a repository: {" · ".join(f'<a href="https://github.com/aansensei/{r}">{a.replace(" Interference Sim"," Sim")}</a>' for a,_,_,r in S)}</sub></p>
+<p align="center">{"".join(f'<a href="https://github.com/aansensei/{r}">{crop(f"t{i+1}",a,"33.3%")}</a>'+("<br>" if i==2 else "") for i,(a,d,_,r) in enumerate(S))}</p>
 
 ### Skills
 
