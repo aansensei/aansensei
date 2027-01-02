@@ -34,7 +34,8 @@ beat,TR,TT=.5,1.7,12
 song=[(0,'t',2),(1,'t',1),(1,'t',3),(2,'t',0),(2.5,'t',4),(3,'s',[(0,4),(1,3),(2,4)]),(3.5,'t',1),(4,'t',0),(4.5,'t',1),(6,'r',[0,1,2,3,4]),(8.5,'t',2),(9,'t',1),(9,'t',3),(10,'f',0),(10,'f',4),(11,'r',[4,3,2,1,0]),(13.5,'t',3),(14,'s',[(0,0),(1,1),(2,0)]),(14.5,'t',3),(15,'t',4),(15.5,'t',2),(17,'t',2),(17.5,'t',3),(18,'t',1),(18,'t',4),(19,'r',[1,2,1,2,3,2,3,4]),(23,'f',2),(23.5,'t',0)]
 song+=[(0,'h',(0,1.5)),(5,'h',(2,1)),(8.5,'h',(0,1)),(12,'h',(4,1.5)),(16.5,'h',(0,2)),(20,'h',(0,2.5))]
 COMBO=N["streak"]  # longest streak in days
-G="#8ff0d6"; S0=.05; KE=math.log(1/S0)/TR
+# tap cyan, flick pink, hold mint, slide lilac, trace gold: the note and the hit it makes share the colour
+G="#8ff0d6"; KC={"t":A,"f":K,"h":G,"s":"#b3a4ff","r":"#ffd86b"}; KG={"t":"gt","f":"gf","h":"gm","s":"gs","r":"gr"}; S0=.05; KE=math.log(1/S0)/TR
 img="data:image/webp;base64,"+base64.b64encode((ROOT/"stage/character.webp").read_bytes()).decode()
 # every note is drawn on the judgment line and scaled from the vanishing point
 def stage(phone):
@@ -43,10 +44,10 @@ def stage(phone):
     lw=2*W2/5; nh=16 if phone else 18; lx=lambda l:VX-W2+l*lw; at=lambda x,y:VX+(x-VX)*(y-VY)/(JY-VY)
     PY=490 if phone else 338; notes=holds=hits=""; bh=70 if phone else 120; durs={0}
     cn=lambda l:lx(l)+lw/2
-    def tile(cx,f,k,s=1):
+    def tile(cx,kind,k,s=1):
         px=lambda x,y:(VX+(x-VX)*s,VY+(y-VY)*s)
         def bar(x,y,w,h,rx,fill,e=""): a,b_=px(x,y); return f'<rect x="{a:.1f}" y="{b_:.1f}" width="{w*s:.1f}" height="{h*s:.1f}" rx="{rx*s:.1f}" fill="{fill}"{e}/>'
-        w=lw-10; x=cx-w/2; f=f"url(#{ {A:'gt',K:'gf',G:'gm'}[f] })"; edge=f' stroke="{SH}" stroke-opacity=".7" stroke-width="{1.1*s:.2f}"'
+        w=lw-10; x=cx-w/2; f=f"url(#{KG[kind]})"; edge=f' stroke="{SH}" stroke-opacity=".7" stroke-width="{1.1*s:.2f}"'
         if k=='r':
             a,b_=px(cx,JY); q=8*s
             return bar(x,JY-5,w,10,4,f,edge)+f'<path d="M{a:.1f} {b_-q:.1f}l{q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {q:.1f}l{-q*1.5:.1f} {-q:.1f}Z" fill="#fff"/>'
@@ -54,16 +55,20 @@ def stage(phone):
         if k=='f': a,b_=px(cx,JY); o+=f'<path d="M{a-17*s:.1f} {b_-17*s:.1f}l{17*s:.1f} {-14*s:.1f}l{17*s:.1f} {14*s:.1f}" fill="none" stroke="{K}" stroke-width="{6*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/><path d="M{a-13*s:.1f} {b_-18.5*s:.1f}l{13*s:.1f} {-10.5*s:.1f}l{13*s:.1f} {10.5*s:.1f}" fill="none" stroke="{SH}" stroke-width="{2*s:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
         return o
     times=[]
-    def hit(cx,t,big):
-        times.append(round(t+TR,2))
+    def hit(cx,t,kind,big=1):
+        times.append(round(t+TR,2)); c=KC[kind]
         if big:
             q=lw/89; ry=12 if phone else 14
-            pt="".join(f'<path d="M0-5C3.2-3 3.2 2 0 5C-3.2 2-3.2-3 0-5Z" transform="translate({cx+x*q:.0f} {JY+y*q:.0f}) rotate({a})" fill="{c}"/>' for x,y,a,c in ((-34,-18,-32,A),(33,-20,28,RG),(-14,-29,-14,RG),(17,-27,22,A)))
-            g=f'<path d="M{cx-lw/2:.0f} {JY}L{cx-lw*.32:.0f} {JY-bh}H{cx+lw*.32:.0f}L{cx+lw/2:.0f} {JY}Z" fill="url(#beam)"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.57:.0f}" ry="{ry}" fill="none" stroke="{RG}" stroke-width="2.4"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.42:.0f}" ry="{ry*.7:.1f}" fill="none" stroke="{A}" stroke-width="1.4"/>'+pt
-        else: g=f'<path d="M{cx:.0f} {JY-24}l5 19l19 5l-19 5l-5 19l-5-19l-19-5l19-5Z" fill="{G}"/>'
+            pt="".join(f'<path d="M0-5C3.2-3 3.2 2 0 5C-3.2 2-3.2-3 0-5Z" transform="translate({cx+x*q:.0f} {JY+y*q:.0f}) rotate({a})" fill="{f}"/>' for x,y,a,f in ((-34,-18,-32,c),(33,-20,28,RG),(-14,-29,-14,RG),(17,-27,22,c)))
+            g=(f'<path d="M{cx-lw/2:.0f} {JY}L{cx-lw*.32:.0f} {JY-bh}H{cx+lw*.32:.0f}L{cx+lw/2:.0f} {JY}Z" fill="url(#beam-{kind})"/>'
+               f'<ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.57:.0f}" ry="{ry}" fill="none" stroke="{c}" stroke-width="3"/><ellipse cx="{cx:.0f}" cy="{JY}" rx="{lw*.42:.0f}" ry="{ry*.7:.1f}" fill="{c}" fill-opacity=".22" stroke="{RG}" stroke-width="1.2"/>'+pt)
+            if kind=="f": g+="".join(f'<path d="M{cx-lw*.22:.0f} {JY-22-v*17}l{lw*.22:.0f}-13l{lw*.22:.0f} 13" fill="none" stroke="{c}" stroke-width="{5-v:.1f}" stroke-linecap="round" stroke-linejoin="round"/>' for v in range(3))
+            if kind=="s": g+="".join(f'<path d="M{cx+x*q:.0f} {JY+y*q-9:.0f}l6 9l-6 9l-6-9Z" fill="{c}"/>' for x,y in ((-40,-8),(40,-8),(0,-44)))
+            if kind=="h": g+="".join(f'<rect x="{cx+x*q-1.5:.0f}" y="{JY-y*q:.0f}" width="3" height="{h*q:.0f}" rx="1.5" fill="{c}"/>' for x,y,h in ((-26,46,30),(0,62,38),(26,46,30)))
+        else: g=f'<path d="M{cx:.0f} {JY-24}l5 19l19 5l-19 5l-5 19l-5-19l-19-5l19-5Z" fill="{c}"/>'
         return f'<g class="ht" style="animation-delay:{t+TR:.2f}s;transform-origin:{cx:.0f}px {JY}px">{g}</g>'
     # a phrase scales at a constant rate, so every part of it crosses the line on time
-    def phrase(d,pts,w,op,extra):
+    def phrase(d,pts,w,op,extra,col):
         end=pts[-1][0]; durs.add(end); L,R=[],[]
         def X(u):
             for (a,x),(b_,y) in zip(pts,pts[1:]):
@@ -72,16 +77,17 @@ def stage(phone):
         n=max(2,round(end/.06))
         for q in range(n+1):
             u=end*q/n; s=math.exp(-KE*u); y=VY+(JY-VY)*s; L.append(f"{VX+(X(u)-w/2-VX)*s:.1f} {y:.1f}"); R.append(f"{VX+(X(u)+w/2-VX)*s:.1f} {y:.1f}")
-        return f'<g class="nt d{round(end*100)}" style="animation-delay:{d:.2f}s"><path d="M{"L".join(L)}L{"L".join(R[::-1])}Z" fill="{G}" opacity="{op}"/>{extra}</g>',X
+        return f'<g class="nt d{round(end*100)}" style="animation-delay:{d:.2f}s"><path d="M{"L".join(L)}L{"L".join(R[::-1])}Z" fill="{col}" opacity="{op}"/>{extra}</g>',X
     for t,k,l in song:
         d=t*beat
-        if k in 'tf': notes+=f'<g class="nt d0" style="animation-delay:{d:.2f}s">{tile(cn(l),{"t":A,"f":K}[k],k)}</g>'; hits+=hit(cn(l),d,1); continue
+        if k in 'tf': notes+=f'<g class="nt d0" style="animation-delay:{d:.2f}s">{tile(cn(l),k,k)}</g>'; hits+=hit(cn(l),d,k); continue
         pts=[(a*beat,cn(b_)) for a,b_ in l] if k=='s' else [(0,cn(l[0])),(l[1]*beat,cn(l[0]))] if k=='h' else [(q*beat/2,cn(b_)) for q,b_ in enumerate(l)]
         end=pts[-1][0]; sc=lambda u:math.exp(-KE*u)
-        ex=tile(pts[-1][1],*((K,'f') if k=='s' else (G,'t')),sc(end))+tile(pts[0][1],G,'t') if k in 'sh' else "".join(tile(x,G,'r',sc(u)) for u,x in pts[::-1])
-        g,X=phrase(d,pts,lw*(.62 if k in 'sh' else .8),.5 if k in 'sh' else .26,ex); holds+=g
-        if k in 'sh': hits+=hit(pts[0][1],d,1)+hit(pts[-1][1],d+end,1)+"".join(hit(X(q*.25),d+q*.25,0) for q in range(1,round(end/.25)))
-        else: hits+="".join(hit(x,d+u,0) for u,x in pts)
+        # a slide ends on a flick, so its last tile and hit are the flick's
+        ex=(tile(pts[-1][1],*(("f","f") if k=='s' else ("h","t")),sc(end))+tile(pts[0][1],k,'t')) if k in 'sh' else "".join(tile(x,"r",'r',sc(u)) for u,x in pts[::-1])
+        g,X=phrase(d,pts,lw*(.62 if k in 'sh' else .8),.5 if k in 'sh' else .3,ex,KC[k]); holds+=g
+        if k in 'sh': hits+=hit(pts[0][1],d,k)+hit(pts[-1][1],d+end,"f" if k=='s' else k)+"".join(hit(X(q*.25),d+q*.25,k,0) for q in range(1,round(end/.25)))
+        else: hits+="".join(hit(x,d+u,"r",0) for u,x in pts)
     # the combo goes up with every hit, then stays on the real number
     def combo(x,y,z):
         o,n,t0="",0,0; ts=sorted(set(times))
@@ -117,11 +123,12 @@ def stage(phone):
     pet="".join(f'<g transform="translate({random.randint(60,W)} {random.randint(-40,0)}) scale({random.uniform(.7,1.2):.2f})"><path class="pt" style="animation-delay:-{random.uniform(0,11):.1f}s" d="M0-8C6-5 6 3 0 8C-6 3-6-5 0-8Z" fill="{random.choice([P2,A2,K2])}" opacity=".8"/></g>' for _ in range(6 if phone else 9))
     ix,iy,iz=(-24,-14,440) if phone else (-22,0,520)
     grad='<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fade"><rect width="400" height="420" fill="url(#m)"/></mask>' if phone else f'<linearGradient id="m"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fade"><rect width="496" height="{H}" fill="url(#m)"/></mask>'
+    beams=[f'<linearGradient id="beam-{k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{c}" stop-opacity=".55"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>' for k,c in KC.items()]
     b=f'''<defs>{grad}
 <linearGradient id="dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG}" stop-opacity="0"/><stop offset=".75" stop-color="{BG}" stop-opacity=".9"/><stop offset="1" stop-color="{BG}" stop-opacity=".96"/></linearGradient>
 <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2230" stop-opacity=".2"/><stop offset=".4" stop-color="#0b2230" stop-opacity=".88"/><stop offset="1" stop-color="#081721" stop-opacity=".96"/></linearGradient>
 <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.26" stop-color="{A2}"/><stop offset="0.78" stop-color="{B2}"/><stop offset="1" stop-color="{C}"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.35" stop-color="{G}"/><stop offset="1" stop-color="#4fc9ad"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.32" stop-color="{K2}"/><stop offset="1" stop-color="#eaa3b7"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="{A}"/></linearGradient><linearGradient id="rail" gradientUnits="userSpaceOnUse" x1="0" y1="{Y0}" x2="0" y2="{H}"><stop offset="0" stop-color="{A}" stop-opacity="0"/><stop offset="0.18" stop-color="{A}" stop-opacity="0.85"/><stop offset="1" stop-color="{A}" stop-opacity="0.95"/></linearGradient><linearGradient id="jb" gradientUnits="userSpaceOnUse" x1="{VX-W2}" y1="0" x2="{VX+W2}" y2="0"><stop offset="0" stop-color="{B}" stop-opacity="0.35"/><stop offset="0.12" stop-color="{RG}"/><stop offset="0.88" stop-color="{RG}"/><stop offset="1" stop-color="{B}" stop-opacity="0.35"/></linearGradient><radialGradient id="jl" gradientUnits="userSpaceOnUse" cx="{VX}" cy="{JY}" r="{W2*1.1:.0f}"><stop offset="0" stop-color="{A2}" stop-opacity=".26"/><stop offset=".5" stop-color="{B2}" stop-opacity=".09"/><stop offset="1" stop-color="{B2}" stop-opacity="0"/></radialGradient>
-<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{A}" stop-opacity=".38"/><stop offset="1" stop-color="{A}" stop-opacity="0"/></linearGradient>
+<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.34" stop-color="#b3a4ff"/><stop offset="1" stop-color="#8f7be8"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SH}"/><stop offset="0.34" stop-color="#ffd86b"/><stop offset="1" stop-color="#e9b53c"/></linearGradient>{"".join(beams)}
 <clipPath id="cj"><rect y="{Y0}" width="{W}" height="{JY-Y0}"/></clipPath><clipPath id="cn"><rect y="{Y0}" width="{W}" height="{H-Y0}"/></clipPath><clipPath id="r"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>'''
     dy=230 if phone else 300
     b+=f'<g clip-path="url(#r)"><rect width="{W}" height="{H}" fill="#0a1a25"/><image href="{img}" x="{ix}" y="{iy}" width="{iz}" height="{iz}" mask="url(#fade)"/><rect y="{dy}" width="{W}" height="{H-dy}" fill="url(#dn)"/>{pet}{road}<g clip-path="url(#cj)">{holds}</g>{line}{labs}<g clip-path="url(#cn)">{notes}</g>{hits}'
@@ -339,7 +346,7 @@ def patterns(W,H,h,seed):
 PAT=(".hf{animation:hf 2.8s ease-in-out infinite}@keyframes hf{50%{opacity:.25}}"
      ".up{animation:up 12s linear infinite}@keyframes up{0%{transform:translate(0,0) rotate(-10deg);opacity:0}12%{opacity:.75}80%{opacity:.55}to{transform:translate(28px,-460px) rotate(20deg);opacity:0}}"
      ".wb{transform-box:fill-box;transform-origin:50% 100%;animation:wb 1.4s ease-in-out infinite alternate}@keyframes wb{from{transform:scaleY(.2)}to{transform:scaleY(1)}}")
-EACH=2.6  # seconds the screen stays on one song
+EACH=2.0  # seconds the screen stays on one song
 def select(phone):
     W,H=(400,846) if phone else (846,464); n=len(S); each=EACH; cyc=each*n
     p=lambda s:f"{s/cyc*100:.3f}%"
@@ -412,20 +419,19 @@ def select(phone):
     b+=f'</g><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="19.5" fill="none" stroke="url(#ed)"/>'
     keys=""
     for i in range(n):
-        x,y=cell(i); keys+=f"{p(i*each+.16)},{p(i*each+each-.18)}{{transform:translate({x}px,{y}px)}}"
+        x,y=cell(i); keys+=f"{p(i*each+.12)},{p(i*each+each-.14)}{{transform:translate({x}px,{y}px)}}"
     x0,y0=cell(0); keys=f"0%{{transform:translate({x0}px,{y0}px)}}"+keys+f"100%{{transform:translate({x0}px,{y0}px)}}"
     css=(f".cur{{transform:translate({x0}px,{y0}px);animation:cur {cyc}s cubic-bezier(.3,.8,.2,1) infinite}}@keyframes cur{{{keys}}}"
-         f".sl{{animation:sl {cyc}s cubic-bezier(.2,.8,.2,1) infinite}}@keyframes sl{{0%{{opacity:0;transform:translateX(24px);visibility:visible}}{p(.36)},{p(each-.2)}{{opacity:1;transform:none}}{p(each)}{{opacity:0;transform:translateX(-24px);visibility:hidden}}{p(cyc-.01)}{{opacity:0;visibility:hidden}}to{{opacity:0;transform:translateX(24px)}}}}"
-         f".gw{{animation:gw {cyc}s linear infinite}}@keyframes gw{{0%{{opacity:0;visibility:visible}}{p(.3)},{p(each-.2)}{{opacity:1}}{p(each)}{{opacity:0;visibility:hidden}}{p(cyc-.01)}{{opacity:0;visibility:hidden}}to{{opacity:0}}}}"
+         f".sl{{animation:sl {cyc}s cubic-bezier(.2,.8,.2,1) infinite}}@keyframes sl{{0%{{opacity:0;transform:translateX(24px);visibility:visible}}{p(.22)},{p(each-.1)}{{opacity:1;transform:none}}{p(each)}{{opacity:0;transform:translateX(-24px);visibility:hidden}}{p(cyc-.01)}{{opacity:0;visibility:hidden}}to{{opacity:0;transform:translateX(24px)}}}}"
+         f".gw{{animation:gw {cyc}s linear infinite}}@keyframes gw{{0%{{opacity:0;visibility:visible}}{p(.2)},{p(each-.1)}{{opacity:1}}{p(each)}{{opacity:0;visibility:hidden}}{p(cyc-.01)}{{opacity:0;visibility:hidden}}to{{opacity:0}}}}"
          f".ar{{animation:ar {each}s ease-out infinite}}@keyframes ar{{0%,90%,to{{transform:none}}95%{{transform:scale(1.3)}}}}.al{{animation:al 2s ease-in-out infinite alternate}}@keyframes al{{to{{transform:translateX(-3px)}}}}"
          f".go{{animation:go {each}s ease-out infinite}}@keyframes go{{0%,80%,to{{transform:none}}86%{{transform:scale(.9)}}92%{{transform:scale(1.06)}}}}"
          ".bob{animation:bob 2.4s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(2px)}to{transform:translateY(-3px)}}"
          ".ic{animation:ic 2.6s ease-in-out infinite}@keyframes ic{50%{transform:scale(1.18) rotate(8deg)}}"
          ".dm{animation:dm 2.4s ease-in-out infinite}@keyframes dm{0%,60%,to{opacity:.35}30%{opacity:1}}"
          ".still *:not(.rim){animation:none!important}")
-    return wrap(H,FX+AC+PAT+css,b,"Set list, a song select screen. "+" ".join(f"{a}: {d}" for a,d,_,_ in S),W)
-for ph in (0,1): themed("select-1-screen"+"-phone"*ph,select(ph))
-# one tile for each song: it opens the repository and lights while the screen above has that song picked
+    return W,H,FX+AC+PAT+css,b,"Set list, a song select screen. "+" ".join(f"{a}: {d}" for a,d,_,_ in S)
+# one tile for each song, lit while the screen above has that song picked
 def box(i,phone):
     name,desc,stack,repo=S[i]; n=len(S); cyc=EACH*n; h=HUE[i]
     p=lambda s:f"{s/cyc*100:.3f}%"
@@ -433,14 +439,14 @@ def box(i,phone):
     ax,ay,art=(22,13,96) if phone else (13,13,72)
     delay=f'style="animation-delay:{i*EACH-(cyc if i else 0):.2f}s"'; off=' opacity="0"' if i else ""
     frame=f'x="4" y="4" width="{W-8}" height="{H-8}" rx="14"'
-    b=(f'<defs><clipPath id="k"><rect width="250" height="250" rx="22"/></clipPath>{rg("h",h,.42)}'
-       f'<linearGradient id="ap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cdb8ff"/><stop offset="1" stop-color="#ff9bd3"/></linearGradient>'
-       f'<clipPath id="c"><rect {frame}/></clipPath></defs>'
+    b=(f'<defs><clipPath id="tk{i}"><rect width="250" height="250" rx="22"/></clipPath>{rg(f"th{i}",h,.42)}'
+       f'<linearGradient id="tp{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cdb8ff"/><stop offset="1" stop-color="#ff9bd3"/></linearGradient>'
+       f'<clipPath id="tc{i}"><rect {frame}/></clipPath></defs>'
        f'<rect {frame} fill="#0b1a24" stroke="#2a4c60" stroke-width="1.2"/>'
-       f'<g class="on" {delay}{off}><g clip-path="url(#c)"><ellipse cx="{ax+art/2}" cy="{ay+art/2}" rx="{art*1.5}" ry="{art}" fill="url(#h)"/></g></g>'
-       f'<g transform="translate({ax+art/2} {ay+art/2})"><g class="up" {delay}><g transform="translate({-art/2} {-art/2}) scale({art/250:.4f})"><g class="still" clip-path="url(#k)">{ART[i](f"b{i}")}</g></g></g></g>')
+       f'<g class="ton" {delay}{off}><g clip-path="url(#tc{i})"><ellipse cx="{ax+art/2}" cy="{ay+art/2}" rx="{art*1.5}" ry="{art}" fill="url(#th{i})"/></g></g>'
+       f'<g transform="translate({ax+art/2} {ay+art/2})"><g class="tup" {delay}><g transform="translate({-art/2} {-art/2}) scale({art/250:.4f})"><g class="still" clip-path="url(#tk{i})">{ART[i](f"b{i}")}</g></g></g></g>')
     short=name.replace(" Interference Sim"," Sim")
-    pill=lambda x,y:(f'<rect x="{x}" y="{y}" width="58" height="17" rx="8.5" fill="url(#ap)"/>'
+    pill=lambda x,y:(f'<rect x="{x}" y="{y}" width="58" height="17" rx="8.5" fill="url(#tp{i})"/>'
         f'<text x="{x+29}" y="{y+12}" font-size="10" font-weight="800" letter-spacing=".6" fill="#2a1450" text-anchor="middle">CMT {D["commits"][i]}</text>')
     if phone:
         b+=T(W/2,127,("Macro Event","Shrinkflation","Ad Auction","ChatRAG","HiddenCare","Shadow Rent")[i],14.5,INK,700,'text-anchor="middle"')+pill(W/2-29,132)
@@ -449,24 +455,29 @@ def box(i,phone):
         words="  \u00b7  ".join(stack.upper().split(", "))
         fit=f'textLength="{W-112}" lengthAdjust="spacingAndGlyphs"' if len(words)>25 else ""
         b+=(T(97,35,short,15,INK,700)+T(97,54,words,9.5,A,700,f'letter-spacing=".8" xml:space="preserve" {fit}')+pill(97,65)
-            +f'<path class="go" d="M{W-25} 69l5 5l-5 5" fill="none" stroke="{A}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
+            +f'<path class="tgo" d="M{W-25} 69l5 5l-5 5" fill="none" stroke="{A}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
         eq=(168,80)
     # the lit tile: a ring in the song colour, bars that dance and a line that fills until the next song
     on=(f'<rect {frame} fill="none" stroke="{h}" stroke-width="7" stroke-opacity=".25"/><rect {frame} fill="none" stroke="{h}" stroke-width="2.2"/>'
-        +f'<g transform="translate({eq[0]} {eq[1]})" fill="{h}">'+"".join(f'<rect class="eq" x="{q*5}" y="-12" width="3" height="12" rx="1.5" style="animation-delay:-{q*.23:.2f}s"/>' for q in range(4))+"</g>"
-        +"".join(f'<g transform="translate({x} {y})"><path class="tw" style="animation-delay:-{q*.5}s" d="{STAR}" fill="{INK}" transform="scale(.6)"/></g>' for q,(x,y) in enumerate(((W-16,15),(ax-1,ay+art-2))))
-        +f'<g clip-path="url(#c)"><rect class="run" {delay} x="4" y="{H-8}" width="{W-8}" height="4" fill="{h}"/></g>')
-    b+=f'<g class="on" {delay}{off}>{on}</g>'
-    css=(f".on{{animation:on {cyc}s ease-in-out infinite}}@keyframes on{{0%{{opacity:0}}{p(.22)},{p(EACH-.08)}{{opacity:1}}{p(EACH+.14)},to{{opacity:0}}}}"
-         f".up{{animation:up {cyc}s cubic-bezier(.2,.8,.2,1) infinite}}@keyframes up{{0%{{transform:none}}{p(.3)},{p(EACH-.1)}{{transform:scale(1.09)}}{p(EACH+.2)},to{{transform:none}}}}"
-         f".run{{transform-origin:4px 0;animation:run {cyc}s linear infinite}}@keyframes run{{0%{{transform:scaleX(0)}}{p(EACH)},to{{transform:scaleX(1)}}}}"
-         ".eq{transform-box:fill-box;transform-origin:50% 100%;animation:eq .5s ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.25)}}"
-         ".tw{animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}"
-         ".go{animation:go 1.4s ease-in-out infinite alternate}@keyframes go{to{transform:translateX(3px)}}"
-         ".still *{animation:none!important}")
-    return wrap(H,css,b,f"{name}: {desc}",W)
-for i in range(len(S)):
-    for ph in (0,1): themed(f"select-2-box{i+1}"+"-phone"*ph,box(i,ph))
+        +f'<g transform="translate({eq[0]} {eq[1]})" fill="{h}">'+"".join(f'<rect class="teq" x="{q*5}" y="-12" width="3" height="12" rx="1.5" style="animation-delay:-{q*.23:.2f}s"/>' for q in range(4))+"</g>"
+        +"".join(f'<g transform="translate({x} {y})"><path class="ttw" style="animation-delay:-{q*.5}s" d="{STAR}" fill="{INK}" transform="scale(.6)"/></g>' for q,(x,y) in enumerate(((W-16,15),(ax-1,ay+art-2))))
+        +f'<g clip-path="url(#tc{i})"><rect class="trun" {delay} x="4" y="{H-8}" width="{W-8}" height="4" fill="{h}"/></g>')
+    b+=f'<g class="ton" {delay}{off}>{on}</g>'
+    css=(f".ton{{animation:ton {cyc}s ease-in-out infinite}}@keyframes ton{{0%{{opacity:0}}{p(.14)},{p(EACH-.04)}{{opacity:1}}{p(EACH+.08)},to{{opacity:0}}}}"
+         f".tup{{animation:tup {cyc}s cubic-bezier(.2,.8,.2,1) infinite}}@keyframes tup{{0%{{transform:none}}{p(.2)},{p(EACH-.08)}{{transform:scale(1.09)}}{p(EACH+.12)},to{{transform:none}}}}"
+         f".trun{{transform-origin:4px 0;animation:trun {cyc}s linear infinite}}@keyframes trun{{0%{{transform:scaleX(0)}}{p(EACH)},to{{transform:scaleX(1)}}}}"
+         ".teq{transform-box:fill-box;transform-origin:50% 100%;animation:teq .45s ease-in-out infinite alternate}@keyframes teq{from{transform:scaleY(.25)}}"
+         ".ttw{animation:ttw 1.4s ease-in-out infinite}@keyframes ttw{50%{opacity:.2}}"
+         ".tgo{animation:tgo 1.4s ease-in-out infinite alternate}@keyframes tgo{to{transform:translateX(3px)}}")
+    return b,css
+def sheet(phone):
+    W,H,css,b,label=select(phone)
+    tw_,th=(140,156) if phone else (282,98); sc=W/(3*tw_); gap=12
+    for i in range(len(S)):
+        body,tiles=box(i,phone)
+        b+=f'<g transform="translate({(i%3)*tw_*sc:.2f} {H+gap+(i//3)*th*sc:.2f}) scale({sc:.4f})">{body}</g>'
+    return wrap(round(H+gap+2*th*sc),css+tiles,b,label,W)
+for ph in (0,1): themed("select-1-screen"+"-phone"*ph,sheet(ph))
 
 # year beatmap: every active day is a cut stone, a line sweeps the year and lights them
 LV={"FIRST_QUARTILE":("#1d5871",1),"SECOND_QUARTILE":("#2b8db6",2),"THIRD_QUARTILE":("#5cc6e6",3),"FOURTH_QUARTILE":("#a8f0fe",4)}
@@ -492,14 +503,19 @@ def beatmap(phone):
     days=[(w,q+(first if w==0 else 0),d) for w,q,d in days]
     total=D["calendar"]["totalContributions"]
     b+=T(x0,40,"YEAR BEATMAP",11,A,600,'letter-spacing="6"')
-    b+=num(x0,80,f"{total:,}",38 if phone else 42,INK,"start")
-    b+=f'<text x="{x0}" y="100" font-size="13" font-style="italic" font-family="{SERIF}" fill="#b4c7d2">contributions in the last year</text>'
-    # the combo counter climbs with the line and rests on the total
+    # the count climbs with the line and rests on the total
     run=0; cw=""
     for w,wk in enumerate(weeks):
         run+=sum(d["contributionCount"] for d in wk["contributionDays"]); last=w==nw-1
-        cw+=num(W-x0,80,f"{run:,}",38 if phone else 42,INK,"end",f'class="{"cz" if last else "cw"}" opacity="{1 if last else 0}" style="animation-delay:{0 if last else at(w)-T_:.3f}s"')
-    b+=cw+T(W-x0,40,"COMBO",11,A,600,'text-anchor="end" letter-spacing="6"')
+        cw+=num(x0,80,f"{total if last else run:,}",38 if phone else 42,INK,"start",f'class="{"cz" if last else "cw"}" opacity="{1 if last else 0}" style="animation-delay:{0 if last else at(w)-T_:.3f}s"')
+    b+=cw+f'<text x="{x0}" y="100" font-size="13" font-style="italic" font-family="{SERIF}" fill="#b4c7d2">contributions in the last year</text>'
+    # a day that has not ended yet does not break the streak
+    counts=[d["contributionCount"] for wk in weeks for d in wk["contributionDays"]]
+    if counts and not counts[-1]: counts=counts[:-1]
+    now=0
+    while now<len(counts) and counts[-1-now]: now+=1
+    b+=T(W-x0,40,"CURRENT COMBO",11,A,600,'text-anchor="end" letter-spacing="4"')+num(W-x0,80,f"{now:,}",38 if phone else 42,INK,"end")
+    b+=f'<text x="{W-x0}" y="100" font-size="13" font-style="italic" font-family="{SERIF}" fill="#b4c7d2" text-anchor="end">{"day" if now==1 else "days"} in a row</text>'
     for r_ in range(rows):
         b+="".join(f'<path d="M0 {top[r_]+q*dh}H{W}" stroke="url(#ln)"/>' for q in range(7))
     seen=None
@@ -715,7 +731,7 @@ readme=f"""{pic("rhythm-1-stage",ALT)}
 
 <a href="https://aansensei.dev/set-list/">{pic("select-1-screen","Set list, a song select screen. Open it to pick a track.")}</a>
 
-<p align="center">{"".join(f'<a href="https://github.com/aansensei/{r}">{pic(f"select-2-box{i+1}",a,"33.3%")}</a>'+("<br>" if i==2 else "") for i,(a,d,_,r) in enumerate(S))}</p>
+<p align="center"><sub>Open a repository: {" · ".join(f'<a href="https://github.com/aansensei/{r}">{a.replace(" Interference Sim"," Sim")}</a>' for a,_,_,r in S)}</sub></p>
 
 ### Skills
 
