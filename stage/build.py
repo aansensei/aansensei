@@ -700,16 +700,16 @@ b+="".join(box(20+(i%2)*184,130+(i//2)*76,176,v,l,i,15) for i,(v,l) in enumerate
 save("rhythm-3-result-phone.svg",wrap(340,FX+FC+title(20,58,36)[1],b,RA,400))
 
 # intro: a story dialogue box, name plate on top and text that wipes in
-HI="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I like checking whether a number means what people think it means: an inflation report, a price on a shelf, the result of an A/B test."
+HI="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I enjoy exploring a wide range of topics through data, with a particular interest in economic trends and human behavior. Through projects in data analysis, machine learning, and visualization, I turn curiosity into practical insights and tools."
 def intro(phone):
     W,z,lh,x=(400,17,27,24) if phone else (846,18,30,34); top=22
-    L=("Hi, I'm An. I'm a sophomore at|UW-Madison studying Data Science|and Economics.|I like checking whether a number means|what people think it means: an inflation|report, a price on a shelf, the result|of an A/B test." if phone else "Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics.|I like checking whether a number means what people think it means:|an inflation report, a price on a shelf, the result of an A/B test.").split("|")
+    L=("Hi, I'm An. I'm a sophomore at|UW-Madison studying Data Science|and Economics.|I enjoy exploring a wide range of|topics through data, with a|particular interest in economic|trends and human behavior. Through|projects in data analysis, machine|learning, and visualization, I turn|curiosity into practical insights|and tools." if phone else "Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics.|I enjoy exploring a wide range of topics through data, with a particular interest in|economic trends and human behavior. Through projects in data analysis, machine|learning, and visualization, I turn curiosity into practical insights and tools.").split("|")
     assert " ".join(L)==HI; h=top+44+lh*len(L)+(30 if phone else 14)
     b=f'<defs><linearGradient id="g"><stop offset="0" stop-color="#0f2b3b"/><stop offset="1" stop-color="#0a1a25"/></linearGradient><linearGradient id="n"><stop offset="0" stop-color="{A2}"/><stop offset="1" stop-color="{B2}"/></linearGradient></defs>'
     b+=f'<rect x="1" y="{top}" width="{W-2}" height="{h-top-1}" rx="18" fill="url(#g)" stroke="#2f5a70" stroke-width="1.5"/><rect x="{x-6}" y="3" width="86" height="38" rx="12" fill="url(#n)"/>'
     b+=T(x+16,29,"An",20,"#06202c",750)+"".join(f'<rect class="v" style="animation-delay:-{q*.23:.2f}s" x="{x+48+q*7}" y="13" width="4" height="18" rx="2" fill="#06202c"/>' for q in range(3))
     b+=f'<g transform="translate(0 {top})">'+field(W,h-top,16 if phone else 22,53,(.16,.45))+deco(W,h-top,[("t",380,150,3.6,B,.16),("to",366,30,1,A,.4),("star",330,h-top-26,.8,K,.5),("ring",386,84,1.1,P,.3)] if phone else [("t",800,34,4.4,B,.16),("to",724,26,1.1,A,.4),("star",770,88,.9,K,.55),("ring",700,112,1.8,C,.4),("dot",746,60,.7,P,.4)])+"</g>"
-    gap=lambda q:10*(phone and q>=L.index("I like checking whether a number means")) if phone else 0
+    gap=lambda q:10*(phone and q>=L.index("I enjoy exploring a wide range of")) if phone else 0
     for q,s in enumerate(L): b+=T(x,top+50+q*lh+gap(q),s,z,INK,500,f'class="w" style="animation-delay:{.2+q*.35:.2f}s"')
     b+=f'<path class="a" d="M{W-42} {h-26}h16l-8 10Z" fill="{A}"/>'
     c=".w{animation:w .55s linear backwards}@keyframes w{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}.a{animation:a .8s ease-in-out infinite alternate}@keyframes a{to{transform:translateY(5px)}}.v{transform-box:fill-box;transform-origin:50% 50%;animation:v .6s ease-in-out infinite alternate}@keyframes v{from{transform:scaleY(.35)}}"
