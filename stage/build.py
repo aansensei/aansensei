@@ -723,8 +723,13 @@ url=lambda f:f"assets/{f}?v={VER[f]}"  # new file, new link, so no old picture s
 DK='media="(prefers-color-scheme: dark)"'
 pic=lambda f,alt,w=846:f'<picture><source media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="{url(f+"-phone.svg")}"><source media="(max-width: 767px)" srcset="{url(f+"-phone-light.svg")}"><source {DK} srcset="{url(f+".svg")}"><img src="{url(f+"-light.svg")}" width="{w}" alt="{alt}"></picture>'
 btn=lambda f,alt:f'<picture><source {DK} srcset="{url(f+".svg")}"><img src="{url(f+"-light.svg")}" height="44" alt="{alt}"></picture>'
-# one crop of the set list picture, named by its view
-crop=lambda v,alt,w:re.sub(r'(\.svg\?v=\w+)"',rf'\1#{v}"',pic("select-1-screen",alt,w))
+# one crop of the set list picture, named by its view. The GitHub phone app draws the whole file whatever the
+# view says, so phones take the picture uncut in the first slot and an empty strip in the six tile slots
+save("blank.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1" width="400" height="1"/>')
+def crop(v,alt,w):
+    out=pic("select-1-screen",alt,w)
+    if v!="screen": out=re.sub(r'(media="\(max-width: 767px\)[^"]*" srcset=")[^"]*"',lambda m:m[1]+url("blank.svg")+'"',out)
+    return re.sub(r'(select-1-screen(?:-light)?\.svg\?v=\w+)"',rf'\1#{v}"',out)
 ALT="An Nguyen, Data Science and Economics at UW-Madison. A rhythm game stage with five lanes: Python, SQL, Data Science, Economics and machine learning."
 readme=f"""{pic("rhythm-1-stage",ALT)}
 
