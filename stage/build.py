@@ -150,7 +150,7 @@ def deco(W,H,g):
         d={"t":f'<path d="M0-10L9 6L-9 6Z" stroke-linejoin="round" {st}/>',"to":f'<path d="M0-10L9 6L-9 6Z" stroke-linejoin="round" {st}/>',"ring":f'<circle r="8" {st}/>',"dot":f'<circle r="4" {st}/>',"star":f'<path d="M0-10L2.2-2.2L10 0L2.2 2.2L0 10L-2.2 2.2L-10 0L-2.2-2.2Z" {st}/>'}[k]
         o+=f'<g transform="translate({x} {y}) scale({s}) rotate({(i*47)%90-30})" opacity="{a}"><g class="dc" style="animation-delay:-{i*2.3:.1f}s">{d}</g></g>'
     return f'<clipPath id="dc"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14"/></clipPath><g clip-path="url(#dc)">{o}</g>'
-DC=".dc{animation:dc 9s ease-in-out infinite alternate}@keyframes dc{from{transform:translate(0,4px) rotate(-8deg)}to{transform:translate(0,-4px) rotate(14deg)}}"
+DC=".dc{animation:dc 18s ease-in-out infinite alternate}@keyframes dc{from{transform:translate(0,4px) rotate(-8deg)}to{transform:translate(0,-4px) rotate(14deg)}}"
 # set list: name, line, stack and repository of each project
 S=[("Macro Event Lab","Who predicted the economy best, before the numbers were revised?","Python, DuckDB, React","macro-event-lab"),("Shrinkflation Detective","Finds packages that shrink while the price stays the same.","Python, Kafka, Spark","shrinkflation-detective"),("Ad Auction Interference Sim","Shows when an ad A/B test leads to the wrong launch.","Python, DuckDB, React","ad-auction-interference-sim"),("ChatRAG","Answers questions from company documents, with sources.","FastAPI, React, pgvector","chatRAG"),("HiddenCare","Tests who a diabetes screening model leaves out.","Python","HiddenCare"),("Shadow Rent Index","Shows how long official rent inflation trails market rents.","Python, TypeScript, React","shadow-rent-index")]
 # drifting shapes behind a panel: triangles, rings, dots, four point stars and diamonds, all hairline fine
@@ -166,13 +166,13 @@ def field(W,H,n,seed,op=(.2,.55)):
         x=(i%cols+r.uniform(.15,.85))*W/cols; y=(i//cols+r.uniform(.15,.85))*H/rows
         k=r.choice(["tri","line","line","ring","dot","star","star","dia"]); s=r.uniform(.4,1.05); f=r.choice([A,B,C,P,K])
         if r.random()<.07: k,s="tri",r.uniform(2.2,3.6)
-        a=r.uniform(*op)*(.3 if s>2 else 1)
+        a=r.uniform(*op)*(.3 if s>2 else 1)*.72
         line=f'fill="none" stroke="{f}" stroke-width="{1.1/s:.2f}" stroke-linejoin="round"'
         d={"tri":f'<path d="M0-10L9 6L-9 6Z" fill="{f}"/>',"line":f'<path d="M0-10L9 6L-9 6Z" {line}/>',"ring":f'<circle r="8" {line}/>',
            "dot":f'<circle r="2.6" fill="{f}"/>',"star":f'<path d="{STAR}" fill="{f}"/>',"dia":f'<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)" {line}/>'}[k]
         inner="tk" if k in ("star","dot") else "sp"
-        o+=(f'<g transform="translate({x:.0f} {y:.0f})" opacity="{a:.2f}"><g class="fx" style="animation-duration:{r.uniform(5,11):.1f}s;animation-delay:-{r.uniform(0,11):.1f}s">'
-            f'<g transform="scale({s:.2f})"><g class="{inner}" style="animation-duration:{r.uniform(3,5) if inner=="tk" else r.uniform(11,26):.1f}s;animation-delay:-{r.uniform(0,9):.1f}s'
+        o+=(f'<g transform="translate({x:.0f} {y:.0f})" opacity="{a:.2f}"><g class="fx" style="animation-duration:{r.uniform(11,22):.1f}s;animation-delay:-{r.uniform(0,22):.1f}s">'
+            f'<g transform="scale({s:.2f})"><g class="{inner}" style="animation-duration:{r.uniform(5,8) if inner=="tk" else r.uniform(24,52):.1f}s;animation-delay:-{r.uniform(0,9):.1f}s'
             f'{";animation-direction:reverse" if r.random()<.5 else ""}">{d}</g></g></g></g>')
     return o
 
@@ -435,7 +435,7 @@ def select(phone):
 def box(i,phone):
     name,desc,stack,repo=S[i]; n=len(S); cyc=EACH*n; h=HUE[i]
     p=lambda s:f"{s/cyc*100:.3f}%"
-    W,H=(140,156) if phone else (282,98)
+    W,H=(140,168) if phone else (282,98)
     ax,ay,art=(22,13,96) if phone else (13,13,72)
     delay=f'style="animation-delay:{i*EACH-(cyc if i else 0):.2f}s"'; off=' opacity="0"' if i else ""
     frame=f'x="4" y="4" width="{W-8}" height="{H-8}" rx="14"'
@@ -446,20 +446,19 @@ def box(i,phone):
        f'<g class="ton" {delay}{off}><g clip-path="url(#tc{i})"><ellipse cx="{ax+art/2}" cy="{ay+art/2}" rx="{art*1.5}" ry="{art}" fill="url(#th{i})"/></g></g>'
        f'<g transform="translate({ax+art/2} {ay+art/2})"><g class="tup" {delay}><g transform="translate({-art/2} {-art/2}) scale({art/250:.4f})"><g class="still" clip-path="url(#tk{i})">{ART[i](f"b{i}")}</g></g></g></g>')
     short=name.replace(" Interference Sim"," Sim")
-    pill=lambda x,y:(f'<rect x="{x}" y="{y}" width="58" height="17" rx="8.5" fill="url(#tp{i})"/>'
-        f'<text x="{x+29}" y="{y+12}" font-size="10" font-weight="800" letter-spacing=".6" fill="#2a1450" text-anchor="middle">CMT {D["commits"][i]}</text>')
+    says=(("Who forecast the","economy best?"),("Same price,","smaller pack"),("When an A/B","test misleads"),("Answers with","their sources"),("Who a diabetes","screen misses"),("How far official","rent data lags"))[i]
+    line=lambda x,y,t,z,e="": f'<text x="{x}" y="{y}" font-size="{z}" font-style="italic" font-family="{SERIF}" fill="#b4c7d2" {e}>{html.escape(t)}</text>'
     if phone:
-        b+=T(W/2,127,("Macro Event","Shrinkflation","Ad Auction","ChatRAG","HiddenCare","Shadow Rent")[i],14.5,INK,700,'text-anchor="middle"')+pill(W/2-29,132)
-        eq=(13,147)
+        b+=T(W/2,127,("Macro Event","Shrinkflation","Ad Auction","ChatRAG","HiddenCare","Shadow Rent")[i],14.5,INK,700,'text-anchor="middle"')
+        b+="".join(line(W/2,144+q*14,t,12,'text-anchor="middle"') for q,t in enumerate(says))
     else:
-        words="  \u00b7  ".join(stack.upper().split(", "))
-        fit=f'textLength="{W-112}" lengthAdjust="spacingAndGlyphs"' if len(words)>25 else ""
-        b+=(T(97,35,short,15,INK,700)+T(97,54,words,9.5,A,700,f'letter-spacing=".8" xml:space="preserve" {fit}')+pill(97,65)
-            +f'<path class="tgo" d="M{W-25} 69l5 5l-5 5" fill="none" stroke="{A}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
-        eq=(168,80)
+        words=" \u00b7 ".join(stack.upper().split(", "))
+        sentence=" ".join(says); fit=lambda n,t: f'textLength="{n}" lengthAdjust="spacingAndGlyphs"' if len(t)>(28 if n>160 else 22) else ""
+        b+=(T(97,33,short,15,INK,700)+line(97,53,sentence,12,fit(172,sentence))+T(97,75,words,9,A,700,f'letter-spacing=".8" {fit(148,words)}')
+            +f'<path class="tgo" d="M{W-23} 67l5 5l-5 5" fill="none" stroke="{A}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
     # the lit tile: a ring in the song colour, bars that dance and a line that fills until the next song
     on=(f'<rect {frame} fill="none" stroke="{h}" stroke-width="7" stroke-opacity=".25"/><rect {frame} fill="none" stroke="{h}" stroke-width="2.2"/>'
-        +f'<g transform="translate({eq[0]} {eq[1]})" fill="{h}">'+"".join(f'<rect class="teq" x="{q*5}" y="-12" width="3" height="12" rx="1.5" style="animation-delay:-{q*.23:.2f}s"/>' for q in range(4))+"</g>"
+        +(f'<g transform="translate(6 108)" fill="{h}">'+"".join(f'<rect class="teq" x="{q*3.1:.1f}" y="-12" width="2" height="12" rx="1.2" style="animation-delay:-{q*.23:.2f}s"/>' for q in range(4))+"</g>" if phone else "")
         +"".join(f'<g transform="translate({x} {y})"><path class="ttw" style="animation-delay:-{q*.5}s" d="{STAR}" fill="{INK}" transform="scale(.6)"/></g>' for q,(x,y) in enumerate(((W-16,15),(ax-1,ay+art-2))))
         +f'<g clip-path="url(#tc{i})"><rect class="trun" {delay} x="4" y="{H-8}" width="{W-8}" height="4" fill="{h}"/></g>')
     b+=f'<g class="ton" {delay}{off}>{on}</g>'
@@ -474,7 +473,7 @@ def box(i,phone):
 # The root carries only a viewBox, which lets each crop keep its own shape.
 def sheet(phone):
     W,H,css,b,label=select(phone)
-    tw_,th=(140,156) if phone else (282,98); sc=W/(3*tw_); gap=12
+    tw_,th=(140,168) if phone else (282,98); sc=W/(3*tw_); gap=12
     views=f'<view id="screen" viewBox="0 0 {W} {H}"/>'
     for i in range(len(S)):
         body,tiles=box(i,phone)
@@ -494,34 +493,39 @@ def smooth(pts):
     return o
 def beatmap(phone):
     weeks=D["calendar"]["weeks"]; nw=len(weeks); T_,SW_=16,14
-    W,H=(400,580) if phone else (846,386)
+    W,H=(400,850) if phone else (846,482)
     rows=2 if phone else 1; per=math.ceil(nw/rows); x0=20 if phone else 34; step=(W-2*x0)/per; dh=14.5 if phone else 19
-    top=[142,354] if phone else [140]; at=lambda w:w/nw*SW_
+    top=[398,610] if phone else [236]; at=lambda w:w/nw*SW_
     pos=lambda w,d:(x0+(w%per)*step+step/2, top[w//per]+d*dh)
     pc=lambda s:f"{s/T_*100:.3f}%"
     b=(f'<defs><clipPath id="bc"><rect width="{W}" height="{H}" rx="20"/></clipPath>{lg("tr",((0,A,0),(1,A,.22)),1,0)}{lg("ed",((0,A,.6),(.45,A,.06),(1,K,.5)),1,1)}'
        f'{lg("ln",((0,A,0),(.2,A,.2),(.8,A,.2),(1,A,0)),1,0,chr(32)+"gradientUnits="+chr(34)+"userSpaceOnUse"+chr(34))}{lg("wf",((0,A,.55),(1,C,.05)))}{rg("hl",B,.22)}{rg("gm","#a8f0fe",.6)}').replace('x2="1" y2="0" gradientUnits',f'x2="{W}" y2="0" gradientUnits')+"</defs>"
     b+=f'<rect width="{W}" height="{H}" rx="20" fill="#0a1a25"/><g clip-path="url(#bc)"><ellipse cx="{W*.72:.0f}" cy="0" rx="{W*.6:.0f}" ry="190" fill="url(#hl)"/>'
-    b+=field(W,H,26 if phone else 30,23,(.12,.34))
+    b+=field(W,H,36 if phone else 40,23,(.1,.28))
     days=[(w,q,d) for w,wk in enumerate(weeks) for q,d in enumerate(wk["contributionDays"])]
     # the first week starts part way down, so every weekday keeps its own lane
     first=7-len(weeks[0]["contributionDays"])
     days=[(w,q+(first if w==0 else 0),d) for w,q,d in days]
     total=D["calendar"]["totalContributions"]
-    b+=T(x0,40,"YEAR BEATMAP",11,A,600,'letter-spacing="6"')
-    # the count climbs with the line and rests on the total
-    run=0; cw=""
-    for w,wk in enumerate(weeks):
-        run+=sum(d["contributionCount"] for d in wk["contributionDays"]); last=w==nw-1
-        cw+=num(x0,80,f"{total if last else run:,}",38 if phone else 42,INK,"start",f'class="{"cz" if last else "cw"}" opacity="{1 if last else 0}" style="animation-delay:{0 if last else at(w)-T_:.3f}s"')
-    b+=cw+f'<text x="{x0}" y="100" font-size="13" font-style="italic" font-family="{SERIF}" fill="#b4c7d2">contributions in the last year</text>'
+    head,head_css=title(20,58,36) if phone else title(30,62,40)
+    b+=flowers([(364,30,2,B2),(334,20,1.2,A2),(380,64,1.3,C)] if phone else [(800,36,2.4,B2),(764,24,1.4,A2),(822,78,1.5,C),(782,70,1,P)])+head
+    b+=T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK) if phone else T(30,92,"on rhythm games. My Python scripts still need a second try.",16,INK)
+    cells=[(20,126,360),(20,202,176),(204,202,176),(20,278,176),(204,278,176)] if phone else [(30+i*159,116,150) for i in range(5)]
     # a day that has not ended yet does not break the streak
     counts=[d["contributionCount"] for wk in weeks for d in wk["contributionDays"]]
     if counts and not counts[-1]: counts=counts[:-1]
     now=0
     while now<len(counts) and counts[-1-now]: now+=1
-    b+=T(W-x0,40,"CURRENT COMBO",11,A,600,'text-anchor="end" letter-spacing="4"')+num(W-x0,80,f"{now:,}",38 if phone else 42,INK,"end")
-    b+=f'<text x="{W-x0}" y="100" font-size="13" font-style="italic" font-family="{SERIF}" fill="#b4c7d2" text-anchor="end">{"day" if now==1 else "days"} in a row</text>'
+    # the total climbs with the line across the map and rests on the real number
+    x,y,w=cells[0]
+    b+=(f'<rect x="{x}" y="{y}" width="{w}" height="66" rx="11" fill="#10293a" fill-opacity=".55" stroke="{A}" stroke-opacity=".2"/>'
+        f'<rect class="ln" style="animation-delay:.2s" x="{x+14}" y="{y}" width="{w-28}" height="2" rx="1" fill="{PJ[0]}"/>'+T(x+14,y+54,"contributions",13,"#b4c7d2"))
+    run=0
+    for w_,wk in enumerate(weeks):
+        run+=sum(d["contributionCount"] for d in wk["contributionDays"]); last=w_==nw-1
+        b+=T(x+14,y+34,f"{total if last else run:,}",28,INK,700,f'class="{"cz" if last else "cw"}" opacity="{1 if last else 0}" style="animation-delay:{0 if last else at(w_)-T_:.3f}s"')
+    for i,(v,l) in enumerate(((now,"current combo, days"),(N["streak"],"max combo, days"),(N["active"],"active days"),(N["top"],"best day")),1):
+        b+=box(cells[i][0],cells[i][1],cells[i][2],v,l,i)
     for r_ in range(rows):
         b+="".join(f'<path d="M0 {top[r_]+q*dh}H{W}" stroke="url(#ln)"/>' for q in range(7))
     seen=None
@@ -577,7 +581,10 @@ def beatmap(phone):
         y0=top[r_]-12; hh=6*dh+24; xs=pos(r_*per,0)[0]
         b+=(f'<g class="ph{r_}" opacity="0"><rect x="{xs-56:.1f}" y="{y0}" width="56" height="{hh}" fill="url(#tr)"/><path d="M{xs:.1f} {y0}v{hh}" stroke="{INK}" stroke-width="1.2"/>'
             f'<path d="{stone(xs,y0-5,5)}{stone(xs,y0+hh+5,5)}" fill="{INK}"/></g>')
-    if not phone: b+=f'<text x="{W-x0}" y="{H-14}" font-size="10.5" font-style="italic" font-family="{SERIF}" fill="#b4c7d2" text-anchor="end">one stone is one active day, brighter means more</text>'
+    if phone: b+=T(x0,H-38,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(x0,H-18,"game dev, esports.",15,"#b4c7d2")
+    else:
+        b+=T(x0,H-14,"Off stage: violin, piano, composing, game dev, esports.",13,"#b4c7d2")
+        b+=f'<text x="{W-x0}" y="{H-14}" font-size="10.5" font-style="italic" font-family="{SERIF}" fill="#b4c7d2" text-anchor="end">one stone is one active day, brighter means more</text>'
     b+=f'</g><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="19.5" fill="none" stroke="url(#ed)"/>'
     sweep=""; holds=""
     for r_ in range(rows):
@@ -592,9 +599,8 @@ def beatmap(phone):
          f".ho{{animation-duration:{T_}s;animation-timing-function:linear;animation-iteration-count:infinite}}"
          f".cw{{animation:cw {T_}s linear infinite}}@keyframes cw{{0%,{pc(SW_/nw)}{{opacity:1}}{pc(SW_/nw+.001)},to{{opacity:0}}}}"
          f".cz{{animation:cz {T_}s linear infinite}}@keyframes cz{{0%,{pc(at(nw-1))}{{opacity:0}}{pc(at(nw-1)+.001)},to{{opacity:1}}}}")
-    label=f"{total:,} contributions in the last year, drawn as a rhythm game beatmap. Longest streak {best} days."
-    return wrap(H,FX+AC+css,b,label,W),label
-for ph in (0,1): svg,BL=beatmap(ph); save("beatmap"+"-phone"*ph+".svg",svg)
+    label=f"{RA} Current streak {now} days. The year is drawn as a rhythm game beatmap. My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports."
+    return wrap(H,FX+AC+FC+head_css+css,b,label,W),label
 
 # skills: each group is a lane, each tool is a note on it
 SK=[("Analyze",A,["Python","SQL","R","Pandas","Polars","DuckDB"]),("Model",P,["scikit-learn","LightGBM","Statsmodels","A/B testing"]),("Build",B,["FastAPI","React","TypeScript","PostgreSQL","Docker"]),("Show",K,["Power BI","Tableau","Plotly","Streamlit"])]
@@ -610,7 +616,7 @@ def emblem(k,f):
     if k==2: return f'<path class="bl" d="M-5-6L-10 0L-5 6" {st}/><path class="br" d="M5-6L10 0L5 6" {st}/><path d="M2-7L-2 7" {st}/>'
     return f'<circle r="8.5" {st}/><g class="pie"><path d="M0 0V-8.5A8.5 8.5 0 0 1 8.5 0Z" fill="{f}"/></g>'
 def skills(phone):
-    W,z=(400,15) if phone else (846,14.5); T_=4.8; speed=340.0
+    W,z=(400,15) if phone else (846,14.5); T_=9; speed=340.0
     p=lambda s:f"{s/T_*100:.2f}%"
     defs="".join(f'<linearGradient id="ln{k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{f}" stop-opacity=".2"/><stop offset=".75" stop-color="{f}" stop-opacity=".05"/><stop offset="1" stop-color="{f}" stop-opacity="0"/></linearGradient>' for k,(_,f,_) in enumerate(SK))
     b=""; runs=""; y=18 if phone else 24; count=0
@@ -665,7 +671,7 @@ FC=DC+".fl{animation:fl 6s ease-in-out infinite alternate}@keyframes fl{from{tra
 RA=f"All Perfect on rhythm games. {N['total']:,} contributions, {N['active']} active days, {N['streak']} day streak, {N['top']} on the best day."
 # result screen
 # numbers count up every 9 s, a README cannot tell when someone scrolls to the card
-CY,ST,DT=9,26,.05
+CY,ST,DT=16,26,.05  # the counters share the loop of the year map
 def count(x,y,v,z,d):
     o="".join(T(x,y,f"{round(v*(1-(1-q/ST)**3)):,}",z,INK,700,f'class="c" style="animation-delay:{d+q*DT:.2f}s{"" if q else ";animation-fill-mode:backwards"}"') for q in range(ST))
     return o+T(x,y,f"{v:,}",z,INK,700,f'class="cl" style="animation-delay:{d:.2f}s"')
@@ -688,16 +694,7 @@ def title(x,y,z):
     m=per*(1+.25**2)
     css=f".fw{{animation:fw 5s linear infinite}}@keyframes fw{{to{{transform:translateX({m:.2f}px)}}}}.lt{{animation:lt 3.6s ease-in-out infinite}}@keyframes lt{{0%,14%,to{{transform:none}}6%{{transform:translateY(-{6*k:.1f}px)}}}}.tw{{animation:tw 2.4s ease-in-out infinite backwards}}@keyframes tw{{0%,60%,to{{transform:scale(0)}}30%{{transform:scale(1) rotate(45deg)}}}}.c{{opacity:0;animation:c {CY}s linear infinite}}@keyframes c{{0%,{DT/CY*100:.3f}%{{opacity:1}}{DT/CY*100+.001:.3f}%,to{{opacity:0}}}}.cl{{animation:cl {CY}s linear infinite backwards}}@keyframes cl{{0%,{ST*DT/CY*100:.3f}%{{opacity:0}}{ST*DT/CY*100+.001:.3f}%,to{{opacity:1}}}}.ln{{transform-box:fill-box;transform-origin:0 50%;animation:ln {CY}s ease-out infinite backwards}}@keyframes ln{{0%{{transform:scaleX(0)}}14%,to{{transform:none}}}}"
     return f"<defs>{d}</defs>{b}",css
-st=[(N['total'],"contributions"),(N["active"],"active days"),(N["streak"],"max combo, days"),(N["top"],"best day")]
-b=f'<rect x=".5" y=".5" width="845" height="231" rx="16" fill="#0a1a25" stroke="#21394a"/>'
-b+=deco(846,232,[("t",736,216,3.4,C,.2),("to",690,40,1.1,A,.4),("star",770,150,.9,K,.5),("ring",812,196,1.7,B,.35)])
-b+=field(846,232,26,41)+flowers([(800,36,2.4,B2),(764,24,1.4,A2),(822,78,1.5,C),(782,70,1,P)])
-b+=title(30,62,40)[0]+T(30,92,"on rhythm games. My Python scripts still need a second try.",16,INK)
-b+="".join(box(30+i*162,116,150,v,l,i) for i,(v,l) in enumerate(st))+T(30,212,"Off stage: violin, piano, composing, game dev, esports.",14,SUB)
-save("rhythm-3-result.svg",wrap(232,FX+FC+title(30,62,40)[1],b,RA))
-b='<rect x=".5" y=".5" width="399" height="339" rx="16" fill="#0a1a25" stroke="#21394a"/>'+deco(400,340,[("t",384,318,3.2,C,.2),("star",338,96,.8,K,.5),("to",330,312,.8,A,.4)])+field(400,340,20,43)+flowers([(364,30,2,B2),(334,20,1.2,A2),(380,64,1.3,C)])+title(20,58,36)[0]+T(20,88,"on rhythm games. My Python scripts",16,INK)+T(20,110,"still need a second try.",16,INK)
-b+="".join(box(20+(i%2)*184,130+(i//2)*76,176,v,l,i,15) for i,(v,l) in enumerate(st))+T(20,302,"Off stage: violin, piano, composing,",15,"#b4c7d2")+T(20,322,"game dev, esports.",15,"#b4c7d2")
-save("rhythm-3-result-phone.svg",wrap(340,FX+FC+title(20,58,36)[1],b,RA,400))
+for ph in (0,1): svg,BL=beatmap(ph); save("beatmap"+"-phone"*ph+".svg",svg)
 
 # intro: a story dialogue box, name plate on top and text that wipes in
 HI="Hi, I'm An. I'm a sophomore at UW-Madison studying Data Science and Economics. I enjoy exploring a wide range of topics through data, with a particular interest in economic trends and human behavior. Through projects in data analysis, machine learning, and visualization, I turn curiosity into practical insights and tools."
@@ -746,8 +743,6 @@ readme=f"""{pic("rhythm-1-stage",ALT)}
 {pic("rhythm-4-skills","Skills. "+" ".join(f"{n}: {', '.join(t)}." for n,_,t in SK))}
 
 ### Result
-
-{pic("rhythm-3-result",RA+" My Python scripts still need a second try. Off stage: violin, piano, composing, game dev, esports.")}
 
 {pic("beatmap",BL)}
 
