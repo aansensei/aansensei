@@ -1,7 +1,11 @@
 name: Update numbers
 on:
   schedule:
-    - cron: "23 9 * * *"
+    - cron: "23 */6 * * *"
+  # a change to the drawing code redraws the pictures right away
+  push:
+    branches: [main]
+    paths: ["stage/**"]
   workflow_dispatch:
 permissions:
   contents: write
